@@ -1,0 +1,2151 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3f5f45">
+<title>Gårdsloggen</title>
+<style>
+:root{
+  --green:#3f5f45;--green2:#58765c;--cream:#f5f2e9;--paper:#fffdf8;
+  --soil:#8a6a4a;--text:#263129;--muted:#6e766f;--line:#dfe3da;
+  --danger:#9a4d43;--shadow:0 2px 12px rgba(36,49,40,.08);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.app{max-width:760px;margin:auto;min-height:100vh}
+header{padding:20px 18px 12px 78px;background:var(--paper);position:sticky;top:0;z-index:5;border-bottom:1px solid var(--line)}
+.brand{font-weight:800;font-size:24px;color:var(--green)}
+.date{color:var(--muted);font-size:13px;margin-top:2px}
+main{padding:16px}
+h1{font-size:23px;margin:4px 0 14px}
+h2{font-size:18px;margin:22px 0 10px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:15px;margin-bottom:12px;box-shadow:var(--shadow)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.action{border:0;border-radius:14px;background:#e4eadf;color:var(--green);padding:16px 10px;font-weight:750;text-align:left}
+.action.primary{background:var(--green);color:white}
+.small{font-size:13px;color:var(--muted)}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.pill{display:inline-block;padding:4px 8px;border-radius:999px;background:#e7ece4;color:var(--green);font-size:12px;font-weight:700}
+.event{border-left:4px solid var(--green);padding-left:11px;margin:12px 0}
+.event strong{display:block}
+.empty{padding:24px 10px;text-align:center;color:var(--muted)}
+nav{position:fixed;top:12px;left:12px;z-index:30}
+.nav-toggle{width:50px;height:50px;border:1px solid var(--line);border-radius:15px;background:rgba(255,253,248,.97);color:var(--green);font-size:25px;box-shadow:0 4px 16px rgba(36,49,40,.12);display:flex;align-items:center;justify-content:center}
+.nav-panel{position:absolute;top:58px;left:0;width:230px;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:8px;box-shadow:0 10px 30px rgba(36,49,40,.18);display:none}
+.nav-panel.open{display:block}
+.nav-panel button{width:100%;border:0;background:none;border-radius:12px;padding:12px 10px;color:var(--text);font-size:14px;text-align:left;display:flex;align-items:center;gap:11px}
+.nav-panel button:hover,.nav-panel button.active{background:#e7ece4;color:var(--green);font-weight:800}
+.nav-panel .ico{font-size:20px;width:25px;text-align:center}
+.fab{position:fixed;right:18px;bottom:84px;border:0;border-radius:999px;background:var(--green);color:#fff;width:58px;height:58px;font-size:28px;box-shadow:0 5px 18px rgba(0,0,0,.18);z-index:9}
+.hidden{display:none!important}
+label{display:block;font-size:13px;font-weight:700;margin:12px 0 5px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #cfd6cc;border-radius:11px;background:white;color:var(--text)}
+textarea{min-height:180px;resize:vertical}
+.form-actions{display:flex;gap:8px;margin-top:16px}
+.btn{border:0;border-radius:11px;padding:12px 16px;font-weight:750}
+.btn.primary{background:var(--green);color:white}.btn.secondary{background:#e7ebe5;color:var(--green)}
+.listitem{padding:13px 0;border-bottom:1px solid var(--line)}
+.listitem:last-child{border-bottom:0}
+.delete{color:var(--danger);background:none;border:0;font-size:13px}
+.stat{font-size:25px;font-weight:800;color:var(--green)}
+.calendar-head{display:flex;justify-content:space-between;align-items:center}
+.calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:10px}
+.calgrid div{min-height:42px;padding:5px;text-align:center;border-radius:8px;font-size:12px}
+.calgrid .dow{font-weight:800;color:var(--muted);min-height:25px}
+.calday{background:#fafaf6}.calday.today{outline:2px solid var(--green)}
+.calday.has{background:#e5ece3;font-weight:800}
+.modal{position:fixed;inset:0;background:rgba(25,32,27,.42);z-index:20;display:flex;align-items:flex-end}
+
+.delete-confirm{max-width:420px!important;border-radius:22px!important;padding:24px!important}
+.delete-icon{width:58px;height:58px;border-radius:50%;background:#f7e5e1;color:var(--danger);display:flex;align-items:center;justify-content:center;font-size:28px;margin:2px auto 14px}
+.delete-confirm h2{text-align:center;margin:0 0 8px}
+.delete-confirm .confirm-text{text-align:center;color:var(--muted);line-height:1.45;margin-bottom:18px}
+.delete-confirm .confirm-name{background:#faf8f2;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:18px;font-weight:700;text-align:center}
+.delete-confirm .confirm-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.delete-confirm .confirm-actions button{width:100%;padding:13px;border-radius:12px;font-weight:800}
+.modalbox{background:var(--paper);width:100%;max-width:760px;margin:auto;border-radius:20px 20px 0 0;padding:18px;max-height:92vh;overflow:auto}
+.map{height:280px;border-radius:16px;background:
+linear-gradient(35deg,transparent 46%,rgba(91,121,92,.3) 47%,rgba(91,121,92,.3) 49%,transparent 50%),
+linear-gradient(110deg,transparent 42%,rgba(130,151,112,.32) 43%,rgba(130,151,112,.32) 44%,transparent 45%),
+#dfe7d5;position:relative;overflow:hidden}
+.field{position:absolute;border:3px solid rgba(63,95,69,.65);background:rgba(120,150,100,.24);display:flex;align-items:center;justify-content:center;color:var(--green);font-weight:800}
+.f1{left:8%;top:12%;width:38%;height:34%;transform:rotate(-5deg)}.f2{left:51%;top:20%;width:38%;height:30%;transform:rotate(7deg)}.f3{left:20%;top:55%;width:55%;height:31%;transform:rotate(-3deg)}
+@media(min-width:700px){.modal{align-items:center}.modalbox{border-radius:20px;width:680px}.app{border-left:1px solid var(--line);border-right:1px solid var(--line)}}
+</style>
+
+<style>
+.vet-med-grid{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:10px}
+.vet-med-grid label{display:block;margin-bottom:6px;font-weight:600;font-size:.9em}
+@media(max-width:600px){.vet-med-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="brand">🌱 Gårdsloggen</div><div class="date" id="headerDate"></div></header>
+<main id="main"></main>
+</div>
+<button class="fab" onclick="openEvent()">+</button>
+<nav>
+<button class="nav-toggle" onclick="toggleMenu(event)" aria-label="Öppna meny">☰</button>
+<div class="nav-panel" id="navPanel">
+<button data-page="home" onclick="goMenu('home')"><span class="ico">🏠</span>Översikt</button>
+<button data-page="journal" onclick="goMenu('journal')"><span class="ico">📝</span>Händelser</button>
+<button data-page="calendar" onclick="goMenu('calendar')"><span class="ico">📅</span>Kalender</button>
+<button data-page="animals" onclick="goMenu('animals')"><span class="ico">🐄</span>Djur</button>
+<button data-page="farm" onclick="goMenu('farm')"><span class="ico">🌾</span>Gård</button>
+<button data-page="machines" onclick="goMenu('machines')"><span class="ico">🚜</span>Maskiner</button>
+</div></nav>
+<div id="modal" class="modal hidden"><div class="modalbox" id="modalbox"></div></div>
+<script>
+const KEY='gardsloggen_v1';
+let db=JSON.parse(localStorage.getItem(KEY)||'null')||{
+ events:[
+  {id:1,date:'2026-08-24',cat:'Djur',title:'Getterna avmaskades',desc:'Alla getter',refType:'animal',refId:''},
+  {id:2,date:'2026-08-20',cat:'Åker',title:'Slog gräset',desc:'Åker 3',refType:'field',refId:'Åker 3'}
+ ],
+ animals:[
+  {id:101,num:'',name:'',species:'Ko',category:'Ko',seId:'SE000000104',birth:'2022-04-17',mother:'',father:'',status:'Aktiv',notes:''},
+  {id:102,num:'',name:'',species:'Tjur',category:'Tjur',seId:'SE000000012',birth:'2021-03-12',mother:'',father:'',status:'Aktiv',notes:''}
+ ],
+ fields:[
+  {id:1,name:'Åker 1',area:'1,8',use:'Vall'},
+  {id:2,name:'Åker 2',area:'2,4',use:'Bete'},
+  {id:3,name:'Åker 3',area:'1,6',use:'Vall'}
+ ],
+ pastures:[{id:1,name:'Hage 1',area:'',use:'Kor',animalIds:[]},{id:2,name:'Hage 2',area:'',use:'Getter',animalIds:[]}],
+ machines:[{id:1,name:'Traktor',model:'',hours:'',notes:''}],
+ veterinarians:[],
+ reminders:[
+  {id:1,title:'Kontrollera stängsel',date:'2026-08-28',time:'',desc:'',done:false}
+ ]
+};
+// Håll påminnelsen om könskontroll kort och fri från interna kull-ID:n.
+if(Array.isArray(db.reminders)){
+ db.reminders.forEach(r=>{
+  if(r.title==='Kontrollera kön på kycklingarna' && r.relatedBatch){
+   const m=(r.desc||'').match(/(\d+) kycklingar?[^.]*?Kläckta\s+([^.]*)/i);
+   r.desc=m?`${m[1]} kycklingar · Kläckta ${m[2]}`:'';
+  }
+ });
+}
+
+function normalizeAnimals(){
+ db.animals.forEach(a=>{
+  if(!a.category) a.category=a.sex||a.species||'Annat';
+  if(a.seId===undefined) a.seId='';
+  if(a.statusSick===undefined) a.statusSick=false;
+  if(a.plannedSlaughter===undefined) a.plannedSlaughter=(a.status==='Till slakt');
+  if(a.category==='Broiler'){
+   if(a.broilerStartDate===undefined) a.broilerStartDate=a.purchaseDate||a.birth||'';
+   if(a.status!=='Slaktad'&&a.status!=='Död'&&a.status!=='Såld'){
+    a.plannedSlaughter=true;
+    if(a.status==='Aktiv'||!a.status) a.status='Till slakt';
+   }
+  }
+ });
+}
+normalizeAnimals();
+if(!Array.isArray(db.veterinarians))db.veterinarians=[];
+if(!Array.isArray(db.reminders))db.reminders=[];
+if(!Array.isArray(db.events))db.events=[];
+if(!Array.isArray(db.fields))db.fields=[];
+if(!Array.isArray(db.pastures))db.pastures=[];
+if(!Array.isArray(db.machines))db.machines=[];
+db.pastures.forEach(f=>{
+ if(!Array.isArray(f.animalIds))f.animalIds=[];
+ if(!Array.isArray(f.grazingHistory))f.grazingHistory=[];
+ if(f.currentMoveDate===undefined)f.currentMoveDate='';
+});
+function save(){localStorage.setItem(KEY,JSON.stringify(db))}
+function refreshDb(){
+ try{
+  const stored=localStorage.getItem(KEY);
+  if(stored){
+   const fresh=JSON.parse(stored);
+   if(fresh && typeof fresh==='object') db=fresh;
+  }
+ }catch(err){}
+ if(!Array.isArray(db.animals))db.animals=[];
+ if(!Array.isArray(db.events))db.events=[];
+ if(!Array.isArray(db.fields))db.fields=[];
+ if(!Array.isArray(db.pastures))db.pastures=[];
+ if(!Array.isArray(db.machines))db.machines=[];
+ if(!Array.isArray(db.veterinarians))db.veterinarians=[];
+ if(!Array.isArray(db.reminders))db.reminders=[];
+ db.pastures.forEach(f=>{if(!Array.isArray(f.animalIds))f.animalIds=[];if(!Array.isArray(f.grazingHistory))f.grazingHistory=[];});
+}
+function esc(s=''){return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]))}
+function today(){const d=new Date();const y=d.getFullYear();const m=String(d.getMonth()+1).padStart(2,'0');const day=String(d.getDate()).padStart(2,'0');return `${y}-${m}-${day}`}
+function currentTime(){return new Date().toTimeString().slice(0,5)}
+function svDate(d){if(!d)return '';return new Date(d+'T12:00:00').toLocaleDateString('sv-SE',{day:'numeric',month:'long',year:'numeric'})}
+function age(b){
+ if(!b)return '—'; const x=new Date(b+'T12:00:00'), n=new Date(); let y=n.getFullYear()-x.getFullYear(), m=n.getMonth()-x.getMonth();
+ if(n.getDate()<x.getDate())m--; if(m<0){y--;m+=12}
+ return y+' år'+(m?' '+m+' mån':'');
+}
+function broilerAge(start){
+ if(!start)return '—';
+ const x=new Date(start+'T12:00:00'), n=new Date();
+ const days=Math.max(0,Math.floor((new Date(n.getFullYear(),n.getMonth(),n.getDate())-new Date(x.getFullYear(),x.getMonth(),x.getDate()))/86400000));
+ const weeks=Math.floor(days/7), rem=days%7;
+ if(weeks===0)return days+' dagar';
+ return weeks+' veckor'+(rem?' '+rem+' dagar':'');
+}
+function broilerAnimals(){
+ return db.animals.filter(a=>a.species==='Höna'&&a.category==='Broiler'&&a.status!=='Slaktad'&&a.status!=='Såld'&&a.status!=='Död');
+}
+function go(page){location.hash=page;render()}
+function toggleMenu(e){e.stopPropagation();document.getElementById('navPanel').classList.toggle('open')}
+function goMenu(p){go(p);document.getElementById('navPanel').classList.remove('open')}
+document.addEventListener('click',e=>{const n=document.querySelector('nav');if(n&&!n.contains(e.target))document.getElementById('navPanel').classList.remove('open')})
+function page(){return location.hash.slice(1)||'home'}
+function render(){
+ refreshDb();
+ document.getElementById('headerDate').textContent=new Date().toLocaleDateString('sv-SE',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+ document.querySelectorAll('.nav-panel button').forEach(b=>b.classList.toggle('active',b.dataset.page===page()));
+ const p=page(); const m=document.getElementById('main');
+ if(p==='journal') journal(m); else if(p==='calendar') calendar(m); else if(p==='animals') animals(m); else if(p==='farm') farm(m); else if(p==='machines') machines(m); else home(m);
+}
+function eventSortDesc(a,b){
+ const da=(a.date||'')+' '+(a.time||'00:00');
+ const dbb=(b.date||'')+' '+(b.time||'00:00');
+ return dbb.localeCompare(da);
+}
+function slaughterCandidates(){
+ return db.animals.filter(a=>{
+  const planned=(a.plannedSlaughter===true || a.status==='Till slakt');
+  return planned && a.status!=='Slaktad' && a.status!=='Död' && a.status!=='Såld' && a.category!=='Kyckling';
+ });
+}
+function slaughterGroupLabel(a){
+ if(a.category==='Tupp') return 'Tuppar';
+ if(a.category==='Tjur') return 'Tjurar';
+ if(a.category==='Kviga') return 'Kvigor';
+ if(a.category==='Broiler') return 'Broilers';
+ return (a.category||a.species||'Djur')+'ar';
+}
+function slaughterGroupKey(a){
+ if(['Tupp','Tjur','Kviga'].includes(a.category)) return a.category;
+ return a.category||a.species||'Annat';
+}
+function home(m){
+ const upcoming=db.reminders.filter(x=>!x.done).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,3);
+ const recent=[...db.events].sort(eventSortDesc).slice(0,6);
+ m.innerHTML=`<h1>Översikt</h1>
+ <div class="grid">
+  <button class="action primary" onclick="openEvent()">＋ Ny händelse</button>
+  <button class="action" onclick="openAnimal()">🐄 Nytt djur</button>
+  <button class="action" onclick="openReminder()">🔔 Ny påminnelse</button>
+  <button class="action" onclick="go('farm')">🌾 Gården</button>
+ </div>
+ ${db.animals.filter(a=>a.statusSick).length?`<div class="card" style="margin-bottom:14px;border-left:5px solid #b3261e;background:#fff4f1">
+  <div class="row"><strong style="font-size:1.05rem">🔴 Sjuka djur</strong><span class="pill" style="background:#b3261e;color:white">${db.animals.filter(a=>a.statusSick).length}</span></div>
+  <div style="margin-top:8px">${db.animals.filter(a=>a.statusSick).map(a=>`<div class="small" style="margin:5px 0;cursor:pointer" onclick="animalDetail(${a.id})"><strong>${esc(a.name||a.category||a.species)}</strong>${a.name?' · '+esc(a.category||a.species):''} – <span style="color:#b3261e;font-weight:700">SJUK</span></div>`).join('')}</div>
+ </div>`:''}
+ ${slaughterCandidates().length?`<div>
+ <h2>Kommande slakt</h2>
+ <div class="card">
+  ${Object.values(slaughterCandidates().reduce((g,a)=>{const k=slaughterGroupKey(a);(g[k]??=[]).push(a);return g},{})).map(group=>{
+    const type=group[0].category||group[0].species;
+    return `<div class="listitem" style="cursor:pointer" onclick="openPlannedSlaughter('${esc(type)}')">
+      <div class="row"><strong>🔪 ${esc(slaughterGroupLabel(group[0]))}</strong><span class="pill">${group.length}</span></div>
+      <div class="small">${group.length} ${esc(slaughterGroupLabel(group[0]).toLowerCase())} ska slaktas.</div>
+      ${group[0].category==='Broiler' ? (() => {
+        const starts=[...new Set(group.map(a=>a.broilerStartDate).filter(Boolean))];
+        const ages=starts.map(d=>`${broilerAge(d)} gamla`);
+        return `<div class="small" style="margin-top:5px">${ages.join(' · ')}${starts.length===1?' · inköpta '+svDate(starts[0]):''}</div>`;
+      })() : ''}
+      <div class="small" style="margin-top:5px">Tryck för att registrera slakt.</div>
+    </div>`;
+  }).join('')}
+ </div>
+ </div>`:''}
+ <h2>Kommande</h2><div class="card">${upcoming.length?upcoming.map(r=>`<div class="listitem"><div class="row"><strong>${esc(r.title)}</strong><span class="pill">${esc(r.category||'Övrigt')}</span></div><div class="small">${svDate(r.date)}${r.time?' · '+esc(r.time):''}</div><div class="small">${esc(r.desc||'')}</div><div class="form-actions" style="margin-top:8px"><button type="button" class="btn secondary" onclick="deleteReminder(${r.id});return false;">Ta bort</button></div></div>`).join(''):'<div class="empty">Inga kommande påminnelser.</div>'}</div>
+ <h2>Händelser</h2><div class="card">${recent.length?recent.map(overviewEventHtml).join(''):'<div class="empty">Inga händelser ännu.</div>'}</div>`;
+}
+function openPlannedSlaughter(type){
+ const animals=slaughterCandidates().filter(a=>slaughterGroupKey(a)===type);
+ if(!animals.length){render();return;}
+ const label=slaughterGroupLabel(animals[0]);
+ document.getElementById('modalbox').innerHTML=`<div class="row"><h2 style="margin-top:0">🔪 Slakta ${esc(label.toLowerCase())}</h2><button class="btn secondary" onclick="closeModal()">Stäng</button></div>
+ <div class="card"><strong>${animals.length} ${esc(label.toLowerCase())} återstår</strong>
+ <div class="small" style="margin-top:6px">${animals.map(a=>esc(a.name||a.category||a.species)+(a.seId?' · '+esc(a.seId):'')).join(', ')}</div></div>
+ <form onsubmit="registerSlaughterBatch(event,'${esc(type)}')">
+  <label>Antal slaktade idag</label>
+  <input id="slaughterCount" name="count" type="number" min="1" max="${animals.length}" value="1" required oninput="renderSlaughterWeights('${esc(type)}',this.value)">
+  ${type==='Broiler'?`<div id="slaughterWeights" style="margin-top:12px"></div>`:''}
+  <div class="form-actions"><button class="btn primary">Registrera slakt</button><button type="button" class="btn secondary" onclick="closeModal()">Avbryt</button></div>
+ </form>`;
+ document.getElementById('modal').classList.remove('hidden');
+ if(type==='Broiler') renderSlaughterWeights(type,1);
+}
+function renderSlaughterWeights(type,count){
+ const box=document.getElementById('slaughterWeights');
+ if(!box||type!=='Broiler')return;
+ const n=Math.max(1,Math.min(Number(count)||1,999));
+ box.innerHTML='<label>Slaktvikt per broiler (kg)</label>'+Array.from({length:n},(_,i)=>`<div style="display:flex;align-items:center;gap:8px;margin:7px 0"><span style="min-width:95px">Broiler ${i+1}</span><input name="slaughterWeight_${i}" type="number" min="0" step="0.01" placeholder="t.ex. 2,1" required style="margin:0"></div>`).join('');
+}
+function registerSlaughterBatch(ev,type){
+ ev.preventDefault();
+ const f=new FormData(ev.target);
+ const animals=slaughterCandidates().filter(a=>slaughterGroupKey(a)===type);
+ const count=Math.max(0,Math.min(Number(f.get('count')||0),animals.length));
+ animals.slice(0,count).forEach((a,i)=>{
+  const weight=a.category==='Broiler'?Number(f.get('slaughterWeight_'+i)||0):null;
+  a.status='Slaktad';
+  a.plannedSlaughter=false;
+  a.slaughterDate=today();
+  if(a.category==='Broiler' && weight>0) a.slaughterWeight=weight;
+  db.events.push({
+   id:Date.now()+Math.random()+i,
+   date:today(),
+   time:currentTime(),
+   cat:'Djur',
+   title:'Slakt – '+(a.name||a.category||a.species)+(a.seId?' · '+a.seId:''),
+   desc:a.category==='Broiler'&&weight>0?`Individ slaktad · slaktvikt ${weight.toFixed(2)} kg.`:'Individ slaktad.',
+   refType:'animal',
+   refId:String(a.id),
+   animalEventType:'Slakt',
+   slaughter:true,
+   slaughterWeight:a.category==='Broiler'&&weight>0?weight:undefined
+  });
+ });
+ save();closeModal();render();
+}
+
+function overviewEventHtml(e){
+ let extra='';
+ const moved=e.cat==='Djur' && e.animalEventType==='Flyttat till nytt bete';
+ if(e.cat==='Inköp' && e.purchaseType==='Foder'){
+  extra=e.feedAmount?`<div class="small" style="margin-top:4px"><strong>🛒 ${esc(e.feedAmount)} kg</strong></div>`:'';
+ }else if(e.cat==='Inköp'){
+  if(e.purchaseType==='Foder'){
+   extra+=`<p><strong>Foder:</strong> ${esc(e.feedType||'—')}<br><strong>Antal kilo:</strong> ${esc(e.feedAmount||'—')}<br><strong>Pris:</strong> ${esc(e.feedPrice||'—')} kr<br><strong>Pris angivet:</strong> ${esc(e.feedPriceBasis||'—')}</p>`;
+  }else{
+   extra+=`<p><strong>Typ av inköp:</strong> ${esc(e.purchaseType||'—')}</p>`;
+  }
+ }
+ if(e.cat==='Maskin' && e.machineEventType==='Tankat'){
+  if(e.fuelLiters)extra=`<div class="small" style="margin-top:4px"><strong>⛽ ${esc(e.fuelLiters)} liter</strong></div>`;
+ }else if(e.cat==='Djur' && e.animalEventType==='Medicin'){
+  const meds=Array.isArray(e.medicines)?e.medicines:[...(e.medicine1?[{name:e.medicine1,dose:e.medicineDose1||''}]:[]),...(e.medicine2?[{name:e.medicine2,dose:e.medicineDose2||''}]:[])];
+  if(meds.length)extra=`<div class="small" style="margin-top:4px"><strong>💊 ${meds.map(m=>esc(m.name)+(m.dose?' · '+esc(m.dose):'')).join(' · ')}</strong></div>`;
+ }else if(e.cat==='Djur' && e.animalEventType==='Avmaskad'){
+  const parts=[];
+  if(e.dewormingProduct)parts.push(esc(e.dewormingProduct));
+  if(e.dewormingDose)parts.push(esc(e.dewormingDose));
+  if(parts.length)extra=`<div class="small" style="margin-top:4px"><strong>🪱 ${parts.join(' · ')}</strong></div>`;
+ }else if(e.cat==='Djur' && e.animalEventType==='Veterinärbesök'){
+  const parts=[];
+  if(e.vetMedicine || e.vetMedicineDose || e.vetMedicineFrequency || e.vetMedicineAdministration){
+   let med=[];
+   if(e.vetMedicine)med.push('💊 '+esc(e.vetMedicine));
+   if(e.vetMedicineDose)med.push('Dos: '+esc(e.vetMedicineDose));
+   if(e.vetMedicineFrequency)med.push('Hur ofta: '+esc(e.vetMedicineFrequency));
+   if(e.vetMedicineAdministration)med.push('Ges: '+esc(e.vetMedicineAdministration));
+   parts.push(med.join(' · '));
+  } else if(e.vetVisitMedicines) {
+   parts.push('💊 '+esc(e.vetVisitMedicines).replace(/\n/g,' '));
+  }
+  if(e.vetActions)parts.push('🩺 '+esc(e.vetActions).replace(/\n/g,' '));
+  else if(e.vetVisitActions)parts.push('🩺 '+esc(e.vetVisitActions).replace(/\n/g,' '));
+  if(parts.length)extra=`<div class="small" style="margin-top:4px"><strong>${parts.join(' · ')}</strong></div>`;
+ }else if(moved){
+  let destination='';
+  if(e.grazingDestinationType==='pasture'){
+   const x=db.pastures.find(x=>String(x.id)===String(e.grazingDestinationId));
+   if(x)destination='Hage: '+x.name;
+  }else if(e.grazingDestinationType==='field'){
+   destination='Åker: '+e.grazingDestinationId;
+  }
+  if(destination)extra=`<div class="small" style="margin-top:4px"><strong>🌿 ${esc(destination)}</strong></div>`;
+ }
+ const timePart=moved?'':(e.time?' · '+esc(e.time):'');
+ const isSickEvent=e.cat==='Djur' && e.animalEventType==='Sjuk';
+ let animalTypeLabel=e.animalEventType||'';
+ let newAnimalInfo='';
+ if(e.animalEventType==='Nytt djur' && e.refType==='animal'){
+  const a=db.animals.find(a=>String(a.id)===String(e.refId));
+  if(a){
+   const sex=a.category||a.species||'';
+   const mother=a.mother?db.animals.find(x=>String(x.id)===String(a.mother)):null;
+   const motherNumber=mother?(mother.seId||mother.num||''):a.mother;
+   newAnimalInfo=`<div class="small" style="margin-top:5px"><strong>Kön:</strong> ${esc(sex||'—')}${motherNumber?` · <strong>Mor:</strong> ${esc(motherNumber)}`:''}</div>`;
+  }
+  animalTypeLabel='';
+ }
+ if(e.cat==='Djur' && e.animalEventType==='Födelse' && e.birthSex){
+  animalTypeLabel += ' · ' + e.birthSex;
+ }
+ const animalTypeLine=moved?'':((animalTypeLabel?`<div class="small" style="margin-top:5px">Djurhändelse: ${esc(animalTypeLabel)}</div>`:'')+newAnimalInfo);
+ const sickAnimal=isSickEvent&&e.refId?db.animals.find(a=>String(a.id)===String(e.refId)):null;
+ const sickLabel=isSickEvent?'🔴 SJUKT':'';
+ return `<div class="event" onclick="eventDetail('${String(e.id)}')" style="cursor:pointer${isSickEvent?';border-left:5px solid #b3261e;background:#fff4f1':''}">
+  <div class="row"><strong>${esc((e.title||e.animalEventType||e.cat) + (e.cat==='Djur' && e.animalEventType==='Födelse' && e.birthSex ? ' · '+e.birthSex : ''))}</strong><span class="pill" ${isSickEvent?'style="background:#b3261e;color:white"':''}>${esc(isSickEvent?sickLabel:e.cat)}</span></div>
+  ${animalTypeLine}
+  <div class="small">${svDate(e.date)}${timePart}</div>
+  ${extra}
+  ${e.cat==='Inköp' && e.purchaseType==='Foder' ? '' : (e.desc?`<div class="small" style="margin-top:4px">${esc(e.desc).slice(0,180)}${e.desc.length>180?'…':''}</div>`:'')}
+ </div>`;
+}
+function eventHtml(e){
+ let extra='';
+ if(e.cat==='Inköp' && e.purchaseType==='Foder'){
+  extra+=`<p><strong>Foder:</strong> ${esc(e.feedType||'—')}${e.feedAmount?`<br><strong>Mängd:</strong> ${esc(e.feedAmount)}`:''}${e.feedPrice?`<br><strong>Pris ${esc(e.feedPriceBasis||'inkl. moms')}:</strong> ${esc(e.feedPrice)} kr`:''}</p>`;
+ }
+ if(e.cat==='Maskin' && e.machineEventType==='Tankat'){
+  const parts=[];
+  if(e.fuelLiters)parts.push(esc(e.fuelLiters)+' liter');
+  if(e.fuelPrice)parts.push(esc(e.fuelPrice)+' kr');
+  if(e.fuelPricePerLiter)parts.push(Number(e.fuelPricePerLiter).toFixed(2).replace('.',',')+' kr/l');
+  if(e.machineHours)parts.push('Mätarställning '+esc(e.machineHours));
+  if(parts.length)extra=`<div class="small" style="margin-top:4px"><strong>⛽ ${parts.join(' · ')}</strong></div>`;
+ }
+ if(e.cat==='Djur' && e.animalEventType==='Medicin'){
+  const meds=Array.isArray(e.medicines)?e.medicines:[...(e.medicine1?[{name:e.medicine1,dose:e.medicineDose1||''}]:[]),...(e.medicine2?[{name:e.medicine2,dose:e.medicineDose2||''}]:[])];
+  if(meds.length)extra=`<div class="small" style="margin-top:4px"><strong>💊 ${meds.map(m=>esc(m.name)+(m.dose?' · '+esc(m.dose):'')).join(' · ')}</strong></div>`;
+ }
+ if(e.cat==='Djur' && e.animalEventType==='Avmaskad'){
+  const parts=[];
+  if(e.dewormingProduct)parts.push(esc(e.dewormingProduct));
+  if(e.dewormingDose)parts.push(esc(e.dewormingDose));
+  if(parts.length)extra=`<div class="small" style="margin-top:4px"><strong>🪱 ${parts.join(' · ')}</strong></div>`;
+ }
+ if(e.cat==='Djur' && e.animalEventType==='Veterinärbesök'){
+  const vet=e.vetVisitId?(db.vets||[]).find(v=>String(v.id)===String(e.vetVisitId)):null;
+  extra+=`<p><strong>Veterinär:</strong> ${esc(vet?(vet.name||vet.company||'Ja'): '—')}<br><strong>💊 Medicin:</strong> ${esc(e.vetMedicine||'—')}<br><strong>Dos:</strong> ${esc(e.vetMedicineDose||'—')}<br><strong>Hur ofta:</strong> ${esc(e.vetMedicineFrequency||'—')}<br><strong>Hur medicinen tas:</strong> ${esc(e.vetMedicineAdministration||'—')}<br><strong>🩺 Andra åtgärder / behandling:</strong><br>${esc(e.vetActions||e.vetVisitActions||'—').replace(/\n/g,'<br>')}${e.vetFollowup||e.vetVisitFollowup?`<br><strong>📅 Uppföljning:</strong><br>${esc(e.vetFollowup||e.vetVisitFollowup).replace(/\n/g,'<br>')}`:''}</p>`;
+ }
+ if(e.cat==='Djur' && e.animalEventType==='Nytt djur' && e.refType==='animal'){
+  const na=db.animals.find(x=>String(x.id)===String(e.refId));
+  if(na){
+   const nm=na.mother?db.animals.find(x=>String(x.id)===String(na.mother)):null;
+   const mn=nm?(nm.seId||nm.num||nm.name||'—'):(na.mother||'—');
+   extra+=`<p><strong>Kön:</strong> ${esc(na.category||na.species||'—')}<br><strong>Mor:</strong> ${esc(nm?(nm.name?nm.name+' · ':'')+mn:mn)}</p>`;
+  }
+ }
+ if(e.cat==='Djur' && e.animalEventType==='Födelse'){
+  const m=e.birthMother?(db.animals||[]).find(x=>String(x.id)===String(e.birthMother)):null;
+  extra+=`<p><strong>Vilket djur:</strong> ${esc(m?(m.name||m.category||m.species):'—')}<br><strong>Kön:</strong> ${esc(e.birthSex||'—')}<br><strong>SE-nummer:</strong> ${esc(e.birthSeNumber||'—')}<br><strong>Föreslagen som nytt djur:</strong> ${e.birthAddAnimal?'Ja':'Nej'}</p>`;
+ }
+ if(e.cat==='Djur' && e.animalEventType==='Kläck'){
+  extra+=`<p><strong>Antal kläckta:</strong> ${esc(e.hatchCount||1)}<br><strong>Äggens ursprung:</strong> ${esc(e.hatchOrigin||'—')}<br><strong>Kön:</strong> ${esc(e.hatchSex||'—')}<br><strong>Föreslagen som nya djur:</strong> ${e.hatchAddAnimal?'Ja':'Nej'}</p>`;
+ }
+ if(e.cat==='Djur' && e.animalEventType==='Flyttat till nytt bete'){
+  let destination='';
+  if(e.grazingDestinationType==='pasture'){
+   const x=db.pastures.find(x=>String(x.id)===String(e.grazingDestinationId));
+   if(x)destination='Hage: '+x.name;
+  }else if(e.grazingDestinationType==='field'){
+   destination='Åker: '+e.grazingDestinationId;
+  }
+  if(destination)extra=`<div class="small" style="margin-top:4px"><strong>🌿 ${esc(destination)}</strong></div>`;
+ }
+ return `<div class="event" onclick="eventDetail(${e.id})" style="cursor:pointer"><div class="row"><strong>${esc(e.title)}</strong><span class="pill">${esc(e.cat)}</span></div>${e.animalEventType?`<div class="small" style="margin-top:5px">Djurhändelse: ${esc(e.animalEventType)}</div>`:''}<div class="small">${svDate(e.date)}${e.time?' · '+esc(e.time):''}</div>${extra}${e.desc?`<div class="small" style="margin-top:4px">${esc(e.desc).slice(0,180)}${e.desc.length>180?'…':''}</div>`:''}<div class="small" style="margin-top:5px;color:var(--green);font-weight:700">Tryck för detaljer →</div></div>`
+}
+function eventDetail(id){
+ const e=db.events.find(x=>String(x.id)===String(id)); if(!e)return;
+ const ref=e.refType?referenceLabel(e):'Ingen koppling';
+ const a=e.healthAnimalId?db.animals.find(x=>String(x.id)===String(e.healthAnimalId)):null;
+ const v=e.vetId?db.veterinarians.find(x=>String(x.id)===String(e.vetId)):null;
+ let extra='';
+ if(e.cat==='Sjukdom'){
+  extra=`<p><strong>Djur:</strong><br>${a?esc((a.name?a.name+' · ':'')+(a.category||a.species)):'—'}</p>
+  <p><strong>Symptom:</strong><br>${esc(e.symptoms||'—')}</p>
+  <p><strong>Vad behöver göras:</strong><br>${esc(e.neededAction||'—')}</p>
+  <p><strong>Medicinsbehov:</strong> ${e.needsMedicine?'Ja':'Nej'}${e.medicineInstruction?'<br>'+esc(e.medicineInstruction):''}</p>
+  <p><strong>Veterinär kontaktad:</strong> ${e.vetContacted?'Ja':'Nej'}${v?'<br><strong>Veterinär:</strong> '+esc(v.name)+(v.phone?' · '+esc(v.phone):''):''}${e.vetAdvice?'<br><strong>Veterinärens råd:</strong><br>'+esc(e.vetAdvice):''}</p>`;
+ }
+ if(e.cat==='Djur' && e.animalEventType==='Flyttat till nytt bete'){
+  let destination='—';
+  if(e.grazingDestinationType==='pasture'){
+   const x=db.pastures.find(x=>String(x.id)===String(e.grazingDestinationId));
+   if(x)destination='Hage: '+x.name;
+  }else if(e.grazingDestinationType==='field'){
+   destination='Åker: '+e.grazingDestinationId;
+  }
+  extra+=`<p><strong>Flyttad till:</strong> ${esc(destination)}</p>`;
+ }
+ if(e.cat==='Djur' && e.animalEventType==='Medicin'){
+  const meds=Array.isArray(e.medicines)?e.medicines:[...(e.medicine1?[{name:e.medicine1,dose:e.medicineDose1||''}]:[]),...(e.medicine2?[{name:e.medicine2,dose:e.medicineDose2||''}]:[])];
+  extra+=`<p><strong>Mediciner:</strong><br>${meds.length?meds.map((m,i)=>`${i+1}. ${esc(m.name||'—')}${m.dose?' · '+esc(m.dose):''}`).join('<br>'):'—'}</p>`;
+ }
+ if(e.cat==='Maskin' && e.machineEventType==='Tankat'){
+  extra+=`<p><strong>Tankning:</strong> ${esc(e.fuelLiters||'—')} liter<br><strong>Pris:</strong> ${esc(e.fuelPrice||'—')} kr${e.fuelPricePerLiter?`<br><strong>Pris per liter:</strong> ${Number(e.fuelPricePerLiter).toFixed(2).replace('.',',')} kr/l`:''}<br><strong>Mätarställning:</strong> ${esc(e.machineHours||'—')}</p>`;
+ }
+ if(e.cat==='Djur' && e.animalEventType==='Avmaskad'){
+  extra+=`<p><strong>Avmaskningsmedel:</strong> ${esc(e.dewormingProduct||'—')}<br><strong>Mängd / dos:</strong> ${esc(e.dewormingDose||'—')}</p>`;
+ }
+ document.getElementById('modalbox').innerHTML=`<div class="row"><h2 style="margin-top:0">Händelse</h2><button class="btn secondary" onclick="closeModal()">Stäng</button></div>
+ <div class="card"><div class="row"><strong>${esc(e.title)}</strong><span class="pill">${esc(e.cat)}</span></div>
+ <p><strong>Datum och tid:</strong><br>${svDate(e.date)}${e.time?' kl. '+esc(e.time):''}</p>
+ <p><strong>Beskrivning:</strong><br>${e.desc?esc(e.desc):'Ingen beskrivning.'}</p>
+ <p><strong>Kopplad till:</strong><br>${esc(ref)}</p>
+ ${extra}</div>
+ <div class="form-actions"><button class="btn primary" onclick="editEvent(${e.id})">✏️ Redigera</button><button class="btn secondary" onclick="delEventFromDetail(${e.id})">Ta bort</button></div>`;
+ document.getElementById('modal').classList.remove('hidden');
+}
+function referenceLabel(e){
+ if(e.refType==='animal'){const a=db.animals.find(x=>String(x.id)===String(e.refId));return a?`Djur: ${a.name?a.name+' · ':''}${a.category||a.species}${a.seId?' · '+a.seId:''}`:'Djur'}
+ if(e.refType==='brood'){const n=e.refCount||db.animals.filter(x=>x.category==='Kyckling'&&String(x.broodId)===String(e.refId)).length;return `Kycklingkull · ${n} st`}
+ if(e.refType==='field')return `Åker: ${e.refId}`
+ if(e.refType==='pasture'){const x=db.pastures.find(x=>String(x.id)===String(e.refId));return x?`Hage: ${x.name}`:'Hage'}
+ if(e.refType==='machine'){const x=db.machines.find(x=>String(x.id)===String(e.refId));return x?`Maskin: ${x.name}`:'Maskin'}
+ return 'Ingen koppling'
+}
+function buildEventAnimalOptions(selectedType='',selectedId=''){
+ const animals=Array.isArray(db.animals)?db.animals:[];
+ // Alla registrerade djur ska kunna väljas. Listan byggs direkt från db.animals,
+ // så nya djur som läggs in kommer automatiskt med nästa gång formuläret öppnas.
+ const groups={};
+ animals.forEach(a=>{
+  const group=a.category || a.species || 'Övriga djur';
+  (groups[group] ||= []).push(a);
+ });
+ const categoryOrder=['Nötkreatur','Getter','Höns','Ankor','Broiler','Kyckling','Övriga djur'];
+ const orderedGroups=[
+  ...categoryOrder.filter(g=>groups[g]),
+  ...Object.keys(groups).filter(g=>!categoryOrder.includes(g)).sort((a,b)=>a.localeCompare(b,'sv'))
+ ];
+ const options=orderedGroups.map(group=>{
+  const list=groups[group].slice().sort((a,b)=>{
+   const an=(a.name||a.seId||'').toString();
+   const bn=(b.name||b.seId||'').toString();
+   return an.localeCompare(bn,'sv');
+  });
+  const label=group==='Nötkreatur'?'🐄 Nötkreatur':group==='Getter'?'🐐 Getter':group==='Höns'?'🐔 Höns':group==='Ankor'?'🦆 Ankor':group==='Broiler'?'🐔 Broiler':group==='Kyckling'?'🐤 Kyckling':'🐾 '+group;
+  return `<optgroup label="${esc(label)}">${list.map(a=>{
+   const details=[a.name||'', a.seId||''].filter(Boolean).join(' · ');
+   const text=details ? `${details} · ${a.category||a.species||group}` : `${a.category||a.species||group}`;
+   return `<option value="animal:${esc(a.id)}" ${selectedType==='animal'&&String(selectedId)===String(a.id)?'selected':''}>${esc(text)}</option>`;
+  }).join('')}</optgroup>`;
+ }).join('');
+ // Behåll även möjlighet att koppla en händelse till en hel kycklingkull.
+ const broods={};
+ animals.filter(a=>a.category==='Kyckling'&&a.broodId).forEach(a=>{broods[a.broodId]=(broods[a.broodId]||0)+1});
+ const broodOptions=Object.entries(broods).map(([id,count])=>`<option value="brood:${esc(id)}" ${selectedType==='brood'&&String(selectedId)===String(id)?'selected':''}>Kycklingkull · ${count} st</option>`).join('');
+ return options + (broodOptions ? `<optgroup label="🐤 Kycklingkullar">${broodOptions}</optgroup>` : '');
+}
+function editEvent(id){
+ const e=db.events.find(x=>String(x.id)===String(id)); if(!e)return;
+ const animalOptions=buildEventAnimalOptions(e.refType||'',e.refId||'');
+ const fieldOptions=(db.fields||[]).map(f=>`<option value="field:${esc(f.name)}" ${e.refType==='field'&&String(e.refId)===String(f.name)?'selected':''}>Åker: ${esc(f.name)}</option>`).join('');
+ const pastureOptions=(db.pastures||[]).map(f=>`<option value="pasture:${esc(f.id)}" ${e.refType==='pasture'&&String(e.refId)===String(f.id)?'selected':''}>Hage: ${esc(f.name)}</option>`).join('');
+ const machineOptions=(db.machines||[]).map(f=>`<option value="machine:${esc(f.id)}" ${e.refType==='machine'&&String(e.refId)===String(f.id)?'selected':''}>Maskin: ${esc(f.name)}</option>`).join('');
+ document.getElementById('modalbox').innerHTML=`<div class="row"><h2 style="margin-top:0">Redigera händelse</h2><button class="btn secondary" onclick="closeModal()">Stäng</button></div>
+ <form onsubmit="updateEvent(event,${id})">
+  <label>Datum</label><input name="date" type="date" value="${esc(e.date)}" required>
+  <label>Tid</label><input name="time" type="time" value="${esc(e.time||'')}">
+  <label>Kategori</label><select name="cat">${['Djur','Åker','Hage','Maskin','Underhåll','Inköp','Övrigt'].map(x=>`<option ${x===e.cat?'selected':''}>${x}</option>`).join('')}</select>
+  <label>Beskrivning</label><textarea name="desc" rows="8">${esc(e.desc||'')}</textarea>
+  <label>Koppla <span class="small">(valfritt)</span></label>
+  <select name="ref">
+   <option value="">Ingen koppling</option>
+   ${animalOptions}${fieldOptions}${pastureOptions}${machineOptions}
+  </select>
+  <div class="form-actions"><button class="btn primary">Spara ändringar</button><button type="button" class="btn secondary" onclick="eventDetail(${id})">Avbryt</button></div>
+ </form>`;
+ document.getElementById('modal').classList.remove('hidden');
+}
+function updateEvent(ev,id){
+ ev.preventDefault();
+ const e=db.events.find(x=>String(x.id)===String(id));
+ if(!e)return;
+ const f=new FormData(ev.target);
+ const ref=(f.get('ref')||'').split(':');
+ e.date=f.get('date');
+ e.time=f.get('time')||'';
+ e.cat=f.get('cat');
+ e.desc=f.get('desc')||'';
+ e.refType=ref[0]||'';
+ e.refId=ref[1]||'';
+ if(e.refType==='brood'){
+  e.refCount=(db.animals||[]).filter(a=>a.category==='Kyckling'&&String(a.broodId)===String(e.refId)).length;
+ }
+ save();
+ eventDetail(e.id);
+ render();
+}
+function delEventFromDetail(id){ journalDelete(id); }
+function deleteJournalEvent(event,id){
+ if(event)event.stopPropagation();
+ const e=db.events.find(x=>String(x.id)===String(id));
+ if(!e)return;
+ if(confirm('Ta bort händelsen?')){
+  db.events=db.events.filter(x=>String(x.id)!==String(id));
+  save();
+  render();
+ }
+}
+function journal(m){
+ const events=[...db.events].sort(eventSortDesc);
+
+ let rows='<div class="empty">Journalen är tom.</div>';
+ if(events.length){
+  rows=events.map(e=>{
+   const id=String(e.id);
+   const title=e.title||e.animalEventType||e.cat||'Händelse';
+   return `<div class="card" style="padding:0;overflow:hidden;margin-bottom:12px">
+    <div style="padding:15px;cursor:pointer" onclick="eventDetail('${id}')">
+     <div class="row"><strong>${esc(title)}</strong><span class="pill">${esc(e.cat||'Övrigt')}</span></div>
+     ${e.animalEventType?`<div class="small" style="margin-top:4px">${esc(e.animalEventType)}</div>`:''}
+     <div class="small">${svDate(e.date)}${e.time?' · '+esc(e.time):''}</div>
+     ${e.desc?`<div class="small" style="margin-top:5px">${esc(e.desc).slice(0,180)}${e.desc.length>180?'…':''}</div>`:''}
+    </div>
+    <div style="border-top:1px solid var(--line);padding:8px 15px">
+     <button type="button" class="delete" onclick="journalDelete('${id}');return false;">Ta bort</button>
+    </div>
+   </div>`;
+  }).join('');
+ }
+
+ m.innerHTML=`<div class="row"><h1>Journal</h1><button class="btn primary" onclick="openEvent()">＋ Ny</button></div>${rows}`;
+}
+
+function journalDelete(id){
+ const eventId=String(id);
+ const target=db.events.find(e=>String(e.id)===eventId);
+ if(!target)return;
+
+ const title=target.title||target.animalEventType||target.cat||'Händelse';
+
+ document.getElementById('modalbox').className='modalbox delete-confirm';
+ document.getElementById('modalbox').innerHTML=`
+  <div class="delete-icon">🗑️</div>
+  <h2>Ta bort händelsen?</h2>
+  <div class="confirm-text">Den här händelsen tas bort permanent och kan inte återställas.</div>
+  <div class="confirm-name">${esc(title)}<div class="small" style="margin-top:4px">${svDate(target.date)}${target.time?' · '+esc(target.time):''}</div></div>
+  <div class="confirm-actions">
+   <button type="button" class="btn secondary" onclick="closeDeleteConfirmation()">Avbryt</button>
+   <button type="button" class="btn" style="background:var(--danger);color:#fff" onclick="confirmJournalDelete('${eventId.replace("'","\\'")}')">Ta bort</button>
+  </div>
+ `;
+ document.getElementById('modal').classList.remove('hidden');
+}
+function closeDeleteConfirmation(){
+ const box=document.getElementById('modalbox');
+ box.className='modalbox';
+ closeModal();
+}
+function confirmJournalDelete(id){
+ db.events=db.events.filter(e=>String(e.id)!==String(id));
+ save();
+ closeDeleteConfirmation();
+ go('journal');
+}
+
+let calMonth=new Date();
+function calendar(m){
+ const y=calMonth.getFullYear(), mo=calMonth.getMonth();
+ const first=new Date(y,mo,1), days=new Date(y,mo+1,0).getDate(), start=(first.getDay()+6)%7;
+ let cells=['M','T','O','T','F','L','S'].map(x=>`<div class="dow">${x}</div>`).join('');
+ for(let i=0;i<start;i++)cells+='<div></div>';
+ for(let d=1;d<=days;d++){
+  let ds=`${y}-${String(mo+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+  let has=db.events.some(e=>e.date===ds)||db.reminders.some(r=>r.date===ds);
+  let cls=(ds===today()?' today':'')+(has?' has':'');
+  cells+=`<div class="calday${cls}" onclick="calendarDay('${ds}')">${d}</div>`;
+ }
+ const ev=db.events.filter(e=>e.date.startsWith(`${y}-${String(mo+1).padStart(2,'0')}`)).sort((a,b)=>a.date.localeCompare(b.date));
+ m.innerHTML=`<h1>Kalender</h1><div class="card"><div class="calendar-head"><button class="btn secondary" onclick="moveMonth(-1)">‹</button><strong>${new Date(y,mo,1).toLocaleDateString('sv-SE',{month:'long',year:'numeric'})}</strong><button class="btn secondary" onclick="moveMonth(1)">›</button></div><div class="calgrid">${cells}</div></div><h2>Händelser denna månad</h2><div class="card">${ev.length?ev.map(eventHtml).join(''):'<div class="empty">Inga registrerade händelser denna månad.</div>'}</div>`;
+}
+function calendarDay(date){
+ const events=db.events.filter(e=>e.date===date).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
+ const reminders=db.reminders.filter(r=>r.date===date && !r.done).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
+ const dateLabel=svDate(date);
+
+ if(!events.length && !reminders.length){
+  document.getElementById('modalbox').innerHTML=`<div class="row"><h2 style="margin-top:0">${esc(dateLabel)}</h2><button class="btn secondary" onclick="closeModal()">Stäng</button></div>
+   <div class="card" style="text-align:center;padding:26px">
+    <div style="font-size:32px">📅</div>
+    <h3>Inga händelser den här dagen</h3>
+    <div class="small" style="margin-bottom:16px">Vill du skapa en ny händelse?</div>
+    <button class="btn primary" onclick="closeModal();openEvent('${date}')">＋ Skapa ny händelse</button>
+   </div>`;
+  document.getElementById('modal').classList.remove('hidden');
+  return;
+ }
+
+ document.getElementById('modalbox').innerHTML=`<div class="row"><h2 style="margin-top:0">${esc(dateLabel)}</h2><button class="btn secondary" onclick="closeModal()">Stäng</button></div>
+  ${events.length?`<h3>Händelser</h3><div class="card">${events.map(eventHtml).join('')}</div>`:''}
+  ${reminders.length?`<h3>Påminnelser</h3><div class="card">${reminders.map(r=>`<div class="listitem"><div class="row"><strong>${esc(r.title)}</strong><span class="pill">${esc(r.category||'Övrigt')}</span></div><div class="small">${r.time?'kl. '+esc(r.time):''}${r.desc?' · '+esc(r.desc):''}</div></div>`).join('')}</div>`:''}
+  <div class="form-actions"><button class="btn primary" onclick="closeModal();openEvent('${date}')">＋ Ny händelse</button></div>`;
+ document.getElementById('modal').classList.remove('hidden');
+}
+
+function moveMonth(n){calMonth.setMonth(calMonth.getMonth()+n);render()}
+function animals(m){
+ const individualAnimals=db.animals.filter(a=>a.category!=='Kyckling'&&a.category!=='Broiler');
+ const broilerGroups={};
+ db.animals.filter(a=>a.category==='Broiler'&&a.status!=='Slaktad'&&a.status!=='Död'&&a.status!=='Såld').forEach(a=>{
+  const id=String(a.broilerBatchId||('BROILER-SINGLE-'+a.id));
+  if(!broilerGroups[id])broilerGroups[id]={id,count:0,start:a.broilerStartDate||a.purchaseDate||'',notes:a.notes||'',slaughterDate:a.broilerSlaughterDate||'',animals:[]};
+  broilerGroups[id].count++;
+  broilerGroups[id].animals.push(a);
+  if(!broilerGroups[id].start)broilerGroups[id].start=a.broilerStartDate||a.purchaseDate||'';
+  if(!broilerGroups[id].slaughterDate&&a.broilerSlaughterDate)broilerGroups[id].slaughterDate=a.broilerSlaughterDate;
+ });
+ const broilerHtml=Object.values(broilerGroups).map(g=>`<div class="listitem" onclick="broilerBatchDetail('${esc(g.id)}')" style="cursor:pointer">
+  <div class="row"><strong>🐔 Broiler · ${g.count} st</strong><span class="pill">Till slakt</span></div>
+  <div class="small">${g.start?'Inköpta '+svDate(g.start)+' · ':''}${broilerAge(g.start)} gamla</div>
+  ${g.slaughterDate?`<div class="small">Slakt planerad: <strong>${svDate(g.slaughterDate)}</strong></div>`:''}
+  <div class="small" style="margin-top:4px;color:var(--green);font-weight:700">Tryck för gruppinformation ›</div>
+ </div>`).join('');
+ const broods={};
+ db.animals.filter(a=>a.category==='Kyckling'&&a.broodId).forEach(a=>{
+  const id=String(a.broodId);
+  if(!broods[id])broods[id]={id,count:0,date:a.birth,eggSource:a.eggSource||'',notes:a.notes||''};
+  broods[id].count++;
+  if(!broods[id].date)broods[id].date=a.birth;
+  if(!broods[id].eggSource&&a.eggSource)broods[id].eggSource=a.eggSource;
+ });
+ const broodHtml=Object.values(broods).map(b=>`<div class="listitem" onclick="broodDetail('${esc(b.id)}')" style="cursor:pointer">
+  <div class="row"><strong>🐣 Kycklingkull · ${b.count} st</strong><span class="pill">Aktiv kull</span></div>
+  <div class="small">Kläckta ${svDate(b.date)}${b.eggSource?' · '+esc(b.eggSource):''}</div>
+  <div class="small" style="margin-top:4px;color:var(--green);font-weight:700">Tryck för att visa kullen ›</div>
+ </div>`).join('');
+ const animalHtml=individualAnimals.map(a=>{
+  const pastureNames=db.pastures.filter(f=>(f.animalIds||[]).some(id=>String(id)===String(a.id))).map(f=>f.name);
+  return `<div class="listitem" onclick="animalDetail(${a.id})" style="cursor:pointer">
+   <div class="row"><strong>${a.name?esc(a.name)+' · ':''}${esc(a.category||a.species)}</strong><span class="pill">${esc(a.status||'Aktiv')}</span></div>
+   <div class="small">${a.seId?'SE-nummer: '+esc(a.seId)+' · ':''}Född ${svDate(a.birth)} · ${age(a.birth)}</div>
+   <div class="small">Hage: <strong>${esc(pastureNames.length?pastureNames.join(', '):'Ingen hage registrerad')}</strong></div>
+   <div class="small">${a.statusSick?'🔴 SJUK – behöver uppmärksamhet':'🟢 Frisk'}</div>
+   <div class="small" style="margin-top:4px;color:var(--green);font-weight:700">Tryck för full information ›</div>
+  </div>`;
+ }).join('');
+ const groupOf=a=>{
+  const c=String(a.category||a.species||'').toLowerCase();
+  if(['ko','tjur','kviga','kalv'].includes(c))return 'Nötkreatur';
+  if(['höna','tupp','kyckling','broiler'].includes(c))return 'Höns';
+  if(c.includes('get')||String(a.species||'').toLowerCase().includes('get'))return 'Getter';
+  if(c.includes('anka')||c.includes('mysk'))return 'Ankor';
+  return 'Övriga djur';
+ };
+ const sections=[];
+ const addSection=(title,emoji,html)=>{if(html)sections.push(`<section style="margin-top:18px"><h2 style="margin:0 0 10px">${emoji} ${title}</h2><div class="card">${html}</div></section>`)};
+ addSection('Nötkreatur','🐄',individualAnimals.filter(a=>groupOf(a)==='Nötkreatur').map(a=>{
+  const pastureNames=db.pastures.filter(f=>(f.animalIds||[]).some(id=>String(id)===String(a.id))).map(f=>f.name);
+  return `<div class="listitem" onclick="animalDetail(${a.id})" style="cursor:pointer"><div class="row"><strong>${a.name?esc(a.name)+' · ':''}${esc(a.category||a.species)}</strong><span class="pill">${esc(a.status||'Aktiv')}</span></div><div class="small">${a.seId?'SE-nummer: '+esc(a.seId)+' · ':''}Född ${svDate(a.birth)} · ${age(a.birth)}</div><div class="small">Hage: <strong>${esc(pastureNames.length?pastureNames.join(', '):'Ingen hage registrerad')}</strong></div><div class="small">${a.statusSick?'🔴 SJUK – behöver uppmärksamhet':'🟢 Frisk'}</div><div class="small" style="margin-top:4px;color:var(--green);font-weight:700">Tryck för full information ›</div></div>`;
+ }).join(''));
+ addSection('Höns','🐔',broilerHtml+broodHtml+individualAnimals.filter(a=>groupOf(a)==='Höns').map(a=>{
+  const pastureNames=db.pastures.filter(f=>(f.animalIds||[]).some(id=>String(id)===String(a.id))).map(f=>f.name);
+  return `<div class="listitem" onclick="animalDetail(${a.id})" style="cursor:pointer"><div class="row"><strong>${a.name?esc(a.name)+' · ':''}${esc(a.category||a.species)}</strong><span class="pill">${esc(a.status||'Aktiv')}</span></div><div class="small">${a.seId?'SE-nummer: '+esc(a.seId)+' · ':''}Född ${svDate(a.birth)} · ${age(a.birth)}</div><div class="small">Hage: <strong>${esc(pastureNames.length?pastureNames.join(', '):'Ingen hage registrerad')}</strong></div><div class="small">${a.statusSick?'🔴 SJUK – behöver uppmärksamhet':'🟢 Frisk'}</div><div class="small" style="margin-top:4px;color:var(--green);font-weight:700">Tryck för full information ›</div></div>`;
+ }).join(''));
+ addSection('Getter','🐐',individualAnimals.filter(a=>groupOf(a)==='Getter').map(a=>`<div class="listitem" onclick="animalDetail(${a.id})" style="cursor:pointer"><div class="row"><strong>${a.name?esc(a.name)+' · ':''}${esc(a.category||a.species)}</strong><span class="pill">${esc(a.status||'Aktiv')}</span></div><div class="small">${a.seId?'SE-nummer: '+esc(a.seId)+' · ':''}Född ${svDate(a.birth)} · ${age(a.birth)}</div><div class="small">${a.statusSick?'🔴 SJUK – behöver uppmärksamhet':'🟢 Frisk'}</div><div class="small" style="margin-top:4px;color:var(--green);font-weight:700">Tryck för full information ›</div></div>`).join(''));
+ addSection('Ankor','🦆',individualAnimals.filter(a=>groupOf(a)==='Ankor').map(a=>`<div class="listitem" onclick="animalDetail(${a.id})" style="cursor:pointer"><div class="row"><strong>${a.name?esc(a.name)+' · ':''}${esc(a.category||a.species)}</strong><span class="pill">${esc(a.status||'Aktiv')}</span></div><div class="small">Född ${svDate(a.birth)} · ${age(a.birth)}</div><div class="small" style="margin-top:4px;color:var(--green);font-weight:700">Tryck för full information ›</div></div>`).join(''));
+ addSection('Övriga djur','🐾',individualAnimals.filter(a=>groupOf(a)==='Övriga djur').map(a=>`<div class="listitem" onclick="animalDetail(${a.id})" style="cursor:pointer"><div class="row"><strong>${a.name?esc(a.name)+' · ':''}${esc(a.category||a.species)}</strong><span class="pill">${esc(a.status||'Aktiv')}</span></div><div class="small">Född ${svDate(a.birth)} · ${age(a.birth)}</div><div class="small" style="margin-top:4px;color:var(--green);font-weight:700">Tryck för full information ›</div></div>`).join(''));
+ m.innerHTML=`<div class="row"><h1>Djur</h1><button class="btn primary" onclick="openAnimal()">＋ Nytt</button></div>${sections.join('')||'<div class="card"><div class="empty">Inga djur registrerade.</div></div>'}`;
+}
+function broilerBatchAnimals(batchId){
+ return db.animals.filter(a=>a.category==='Broiler'&&String(a.broilerBatchId)===String(batchId));
+}
+function broilerBatchDetail(batchId){
+ const all=broilerBatchAnimals(batchId);
+ if(!all.length)return;
+ const active=all.filter(a=>!['Död','Slaktad','Såld'].includes(a.status));
+ const dead=all.filter(a=>a.status==='Död').length;
+ const slaughtered=all.filter(a=>a.status==='Slaktad').length;
+ const first=all[0];
+ const start=first.broilerStartDate||first.purchaseDate||'';
+ const slaughterDate=first.broilerSlaughterDate||'';
+ document.getElementById('modalbox').innerHTML=`<div class="row"><h2 style="margin-top:0">🐔 Broilergrupp</h2><button class="btn secondary" onclick="closeModal()">Stäng</button></div>
+ <div class="card">
+  <div class="grid">
+   <div><div class="small">Levande</div><strong>${active.length} st</strong></div>
+   <div><div class="small">Ålder</div><strong>${broilerAge(start)}</strong></div>
+  </div>
+  <p><strong>Inköps-/ankomstdatum:</strong> ${svDate(start)}<br>
+  <strong>Planerad slakt:</strong> ${slaughterDate?svDate(slaughterDate):'Inte angivet'}<br>
+  <strong>Slaktstatus:</strong> ${slaughtered} slaktade${dead?' · '+dead+' döda':''}</p>
+  ${first.notes?`<p><strong>Anteckningar:</strong><br>${esc(first.notes)}</p>`:''}
+  <div class="small">Alla levande broilers i gruppen är automatiskt markerade som <strong>Till slakt</strong>.</div>
+ </div>
+ <div class="form-actions">
+  <button class="btn primary" onclick="editBroilerBatch('${esc(batchId)}')">✏️ Redigera grupp</button>
+  <button class="btn secondary" onclick="registerBroilerDeaths('${esc(batchId)}')">☠️ Registrera dödsfall</button>
+ </div>
+ <h3>Individer</h3>
+ <div class="card">${all.map((a,i)=>`<div class="listitem" style="padding:10px 0">
+   <div class="row"><strong>Broiler ${i+1}</strong><span class="pill">${esc(a.status||'Till slakt')}</span></div>
+   ${a.status==='Död'&&a.deathDate?`<div class="small">Död ${svDate(a.deathDate)}</div>`:''}
+   ${a.status==='Slaktad'&&a.slaughterDate?`<div class="small">Slaktad ${svDate(a.slaughterDate)}${a.slaughterWeight?` · slaktvikt <strong>${Number(a.slaughterWeight).toFixed(2)} kg</strong>`:''}</div>`:''}
+ </div>`).join('')}</div>`;
+ document.getElementById('modal').classList.remove('hidden');
+}
+function editBroilerBatch(batchId){
+ const all=broilerBatchAnimals(batchId);
+ if(!all.length)return;
+ const first=all[0];
+ document.getElementById('modalbox').innerHTML=`<div class="row"><h2 style="margin-top:0">Redigera broilergrupp</h2><button class="btn secondary" onclick="broilerBatchDetail('${esc(batchId)}')">Tillbaka</button></div>
+ <form onsubmit="saveBroilerBatch(event,'${esc(batchId)}')">
+  <label>Inköps-/ankomstdatum</label><input name="startDate" type="date" value="${esc(first.broilerStartDate||first.purchaseDate||'')}" required>
+  <label>Planerat slaktdatum <span class="small">(valfritt)</span></label><input name="slaughterDate" type="date" value="${esc(first.broilerSlaughterDate||'')}">
+  <label>Anteckningar <span class="small">(valfritt)</span></label><textarea name="notes">${esc(first.notes||'')}</textarea>
+  <div class="form-actions"><button class="btn primary">Spara ändringar</button><button type="button" class="btn secondary" onclick="broilerBatchDetail('${esc(batchId)}')">Avbryt</button></div>
+ </form>`;
+ document.getElementById('modal').classList.remove('hidden');
+}
+function saveBroilerBatch(ev,batchId){
+ ev.preventDefault();
+ const f=new FormData(ev.target);
+ const all=broilerBatchAnimals(batchId);
+ const start=f.get('startDate')||'';
+ const slaughterDate=f.get('slaughterDate')||'';
+ const notes=(f.get('notes')||'').trim();
+ all.forEach(a=>{
+  a.broilerStartDate=start;
+  a.purchaseDate=start;
+  a.broilerSlaughterDate=slaughterDate;
+  a.notes=notes;
+  if(!['Död','Slaktad','Såld'].includes(a.status)){
+   a.status='Till slakt';
+   a.plannedSlaughter=true;
+  }
+ });
+ db.reminders=db.reminders.filter(r=>String(r.relatedBatch)!==String(batchId));
+ if(slaughterDate){
+  db.reminders.push({id:Date.now()+1,category:'Djurskötsel',title:'Slakt av broilers',date:slaughterDate,time:'',desc:`${all.filter(a=>!['Död','Slaktad','Såld'].includes(a.status)).length} broilers · inköpta ${svDate(start)}`,done:false,relatedBatch:batchId});
+ }
+ save();broilerBatchDetail(batchId);render();
+}
+function registerBroilerDeaths(batchId){
+ const all=broilerBatchAnimals(batchId).filter(a=>!['Död','Slaktad','Såld'].includes(a.status));
+ if(!all.length)return;
+ document.getElementById('modalbox').innerHTML=`<div class="row"><h2 style="margin-top:0">Registrera dödsfall</h2><button class="btn secondary" onclick="broilerBatchDetail('${esc(batchId)}')">Tillbaka</button></div>
+ <div class="card"><strong>${all.length} levande broilers</strong><div class="small" style="margin-top:5px">Ange hur många som har dött. De tas då bort från gruppens levande antal och från kommande slakt.</div></div>
+ <form onsubmit="saveBroilerDeaths(event,'${esc(batchId)}')">
+  <label>Antal döda</label><input name="count" type="number" min="1" max="${all.length}" value="1" required>
+  <label>Dödsdatum</label><input name="date" type="date" value="${today()}" required>
+  <label>Anteckning <span class="small">(valfritt)</span></label><textarea name="notes" placeholder="T.ex. död som liten"></textarea>
+  <div class="form-actions"><button class="btn primary">Registrera dödsfall</button><button type="button" class="btn secondary" onclick="broilerBatchDetail('${esc(batchId)}')">Avbryt</button></div>
+ </form>`;
+ document.getElementById('modal').classList.remove('hidden');
+}
+function saveBroilerDeaths(ev,batchId){
+ ev.preventDefault();
+ const f=new FormData(ev.target);
+ const all=broilerBatchAnimals(batchId).filter(a=>!['Död','Slaktad','Såld'].includes(a.status));
+ const count=Math.max(1,Math.min(Number(f.get('count')||1),all.length));
+ const date=f.get('date')||today();
+ const notes=(f.get('notes')||'').trim();
+ all.slice(0,count).forEach((a,i)=>{
+  a.status='Död';
+  a.plannedSlaughter=false;
+  a.deathDate=date;
+  a.deathNotes=notes;
+  db.events.push({id:Date.now()+Math.random()+i,date:date,time:'',cat:'Djur',title:'Död – Broiler',desc:notes||'Broiler död.',refType:'animal',refId:String(a.id),animalEventType:'Död'});
+ });
+ save();broilerBatchDetail(batchId);render();
+}
+
+function broodAnimals(batchId){
+ return db.animals.filter(a=>a.category==='Kyckling'&&String(a.broodId)===String(batchId));
+}
+function broodDetail(batchId){
+ const chicks=broodAnimals(batchId);
+ if(!chicks.length)return;
+ const first=chicks[0];
+ document.getElementById('modalbox').innerHTML=`<div class="row"><h2 style="margin-top:0">🐣 Kycklingkull</h2><button class="btn secondary" onclick="closeModal()">Stäng</button></div>
+ <div class="card">
+  <p><strong>Antal:</strong> ${chicks.length} kycklingar<br>
+  <strong>Kläckta:</strong> ${svDate(first.birth)}<br>
+  <strong>Äggkälla:</strong> ${esc(first.eggSource||'—')}
+  </p>
+  <p class="small">Kycklingarna ligger som en grupp tills du delar upp kullen. Då kan varje kyckling få eget kön, ID och namn.</p>
+ </div>
+ <div class="form-actions"><button class="btn primary" onclick="separateBrood('${esc(batchId)}')">✂️ Dela upp kullen</button></div>`;
+ document.getElementById('modal').classList.remove('hidden');
+}
+function separateBrood(batchId){
+ const chicks=broodAnimals(batchId);
+ if(!chicks.length)return;
+ const rows=chicks.map((a,i)=>`<div class="card" style="margin-bottom:10px;padding:12px">
+  <strong>Kyckling ${i+1}</strong>
+  <label>Kön</label><select name="sex_${a.id}"><option value="">Inte bestämt</option><option value="Höna">Höna</option><option value="Tupp">Tupp</option></select>
+  <label>Om tupp – planerad slakt?</label><select name="slaughter_${a.id}"><option value="">Nej / inte bestämt</option><option value="yes">Ja</option></select>
+  <label>SE-nummer / ID-nummer <span class="small">(valfritt)</span></label><input name="se_${a.id}" placeholder="T.ex. SE123456789">
+  <label>Namn <span class="small">(valfritt)</span></label><input name="name_${a.id}" placeholder="T.ex. Doris">
+ </div>`).join('');
+ document.getElementById('modalbox').innerHTML=`<div class="row"><h2 style="margin-top:0">Dela upp kycklingkull</h2><button class="btn secondary" onclick="broodDetail('${esc(batchId)}')">Tillbaka</button></div>
+ <p class="small">Fyll i det du vet. När du sparar blir kycklingarna individuella djur och visas separat i djurregistret och i händelselistan.</p>
+ <form onsubmit="saveSeparatedBrood(event,'${esc(batchId)}')">${rows}<div class="form-actions"><button class="btn primary">Spara uppdelning</button><button type="button" class="btn secondary" onclick="broodDetail('${esc(batchId)}')">Avbryt</button></div></form>`;
+ document.getElementById('modal').classList.remove('hidden');
+}
+function saveSeparatedBrood(ev,batchId){
+ ev.preventDefault();
+ const f=new FormData(ev.target);
+ const chicks=broodAnimals(batchId);
+ chicks.forEach(a=>{
+  const sex=(f.get('sex_'+a.id)||'').trim();
+  a.category=sex==='Höna'?'Höna':sex==='Tupp'?'Tupp':'Kyckling';
+  a.species='Höna';
+  a.seId=(f.get('se_'+a.id)||'').trim();
+  a.name=(f.get('name_'+a.id)||'').trim();
+  if(a.category!=='Kyckling'){
+   a.separatedFromBrood=batchId;
+   const planned=(f.get('slaughter_'+a.id)||'')==='yes' && a.category==='Tupp';
+   a.plannedSlaughter=planned;
+   if(planned){
+    a.status='Aktiv';
+    const existing=db.events.find(x=>x.refType==='animal'&&String(x.refId)===String(a.id)&&x.plannedSlaughter===true);
+    if(!existing){
+     db.events.push({
+      id:Date.now()+Math.random(),
+      date:today(),
+      time:'',
+      cat:'Djur',
+      title:'Kommande slakt – '+(a.name||a.category||'Tupp'),
+      desc:'Planerad slakt av tupp från kycklingkull.',
+      refType:'animal',
+      refId:String(a.id),
+      plannedSlaughter:true
+     });
+    }
+   }else{
+    a.plannedSlaughter=false;
+   }
+  }
+ });
+ save();
+ closeModal();
+ render();
+}
+function markAnimalSick(id){
+ const a=db.animals.find(x=>x.id===id); if(!a)return;
+ a.statusSick=true;
+ save(); animalDetail(id); render();
+}
+function markAnimalHealthy(id){
+ const a=db.animals.find(x=>x.id===id); if(!a)return;
+ a.statusSick=false;
+ a.recoveredDate=today();
+ db.events.push({id:Date.now(),date:today(),cat:'Sjukdom',title:'Markerad som frisk – '+(a.name||a.category||a.species),desc:'Djuret markerades som friskt.',refType:'animal',refId:String(a.id),healthAnimalId:String(a.id),recovery:true});
+ save(); animalDetail(id); render();
+}
+function animalDetail(id){
+ const a=db.animals.find(x=>x.id===id); if(!a)return;
+ const ev=db.events.filter(e=>e.refType==='animal'&&String(e.refId)===String(id)).sort((x,y)=>y.date.localeCompare(x.date));
+ const pastures=db.pastures.filter(f=>(f.animalIds||[]).some(x=>String(x)===String(id))).map(f=>f.name);
+ const lastSick=ev.find(e=>e.cat==='Sjukdom');
+ const vet=lastSick&&lastSick.vetId?db.veterinarians.find(v=>String(v.id)===String(lastSick.vetId)):null;
+ document.getElementById('modalbox').innerHTML=`<div class="row"><h2 style="margin-top:0">${a.name?esc(a.name)+' · ':''}${esc(a.category||a.species)}</h2><button class="btn secondary" onclick="closeModal()">Stäng</button></div>
+ <div class="card">
+  <div class="grid">
+   <div><div class="small">Status</div><strong>${esc(a.status||'Aktiv')}</strong></div>
+   <div><div class="small">Ålder</div><strong>${a.category==='Broiler'?broilerAge(a.broilerStartDate):age(a.birth)}</strong></div>
+  </div>
+  <p><strong>Art:</strong> ${esc(a.species)}<br>
+  <strong>Kön:</strong> ${esc(a.category||'—')}<br>
+  <strong>SE-nummer / ID:</strong> ${esc(a.seId||'—')}<br>
+  ${a.category==='Broiler'?`<strong>Inköps-/ankomstdatum:</strong> ${svDate(a.broilerStartDate||a.purchaseDate)}<br>`:`<strong>Födelsedatum:</strong> ${svDate(a.birth)}<br>`}
+  <strong>Ursprung:</strong> ${esc(a.origin||'—')}${a.purchaseDate?'<br><strong>Inköpsdatum:</strong> '+svDate(a.purchaseDate):''}<br>
+  <strong>Hage:</strong> ${esc(pastures.length?pastures.join(', '):'Ingen hage registrerad')}<br>
+  ${a.recoveredDate&&!a.statusSick?`<strong>Senast markerad frisk:</strong> ${svDate(a.recoveredDate)}<br>`:''}
+  <strong>Mor:</strong> ${esc(parentName(a.mother)||'—')}<br>
+  <strong>Far:</strong> ${esc(parentName(a.father)||'—')}</p>
+  ${a.eggSource?`<p><strong>Äggkälla:</strong> ${esc(a.eggSource)}</p>`:''}
+  <div style="margin-top:12px"><strong>Hälsostatus</strong><div class="small" style="margin-top:5px">${a.statusSick?'🔴 Sjukt / behöver uppmärksamhet':'🟢 Friskt'}</div>
+  <div class="form-actions">
+   ${a.statusSick?`<button class="btn primary" onclick="markAnimalHealthy(${a.id})">✅ Markera som frisk</button>`:`<button class="btn secondary" onclick="markAnimalSick(${a.id})">🩺 Markera som sjuk</button>`}
+  </div>
+ </div>
+  ${lastSick?`<div style="margin-top:10px;padding:10px;border-radius:10px;background:#fff4f1"><strong>Senaste sjuknotering</strong><div class="small">${svDate(lastSick.date)} · ${esc(lastSick.symptoms||lastSick.title)}</div>${lastSick.neededAction?`<div class="small">Åtgärd: ${esc(lastSick.neededAction)}</div>`:''}${lastSick.needsMedicine?`<div class="small">💊 Medicin behövs${lastSick.medicineInstruction?' · '+esc(lastSick.medicineInstruction):''}</div>`:''}${vet?`<div class="small">Veterinär: ${esc(vet.name)}${vet.phone?' · '+esc(vet.phone):''}</div>`:''}${lastSick.vetAdvice?`<div class="small">Veterinärens råd: ${esc(lastSick.vetAdvice)}</div>`:''}</div>`:''}
+  ${a.notes?`<p><strong>Anteckningar:</strong><br>${esc(a.notes)}</p>`:''}
+ </div>
+ <div class="form-actions"><button class="btn primary" onclick="editAnimal(${a.id})">✏️ Redigera</button><button class="btn secondary" onclick="openEvent(undefined,${a.id})">＋ Ny sjuk-/hälsohändelse</button></div>
+ <h2>Historik</h2><div class="card">${ev.length?ev.map(eventHtml).join(''):'<div class="empty">Inga kopplade händelser.</div>'}</div>`;
+ document.getElementById('modal').classList.remove('hidden');
+}
+function parentName(id){const a=db.animals.find(x=>String(x.id)===String(id));return a?(a.name? a.name+' · ':'')+(a.category||a.species)+(a.seId?' · '+a.seId:''):''}
+function fieldDetail(id){
+ const f=db.fields.find(x=>x.id===id); if(!f)return;
+ const events=db.events.filter(e=>e.refType==='field'&&String(e.refId)===String(f.name)).sort((a,b)=>b.date.localeCompare(a.date));
+ document.getElementById('modalbox').innerHTML=`<div class="row"><h2 style="margin-top:0">${esc(f.name)}</h2><button class="btn secondary" onclick="closeModal()">Stäng</button></div>
+ <div class="card">
+  <div class="row"><strong>Areal</strong><span>${esc(f.area||'—')} ha</span></div>
+  <div class="row" style="margin-top:10px"><strong>Användning/gröda</strong><span>${esc(f.use||'—')}</span></div>
+  ${f.notes?`<p><strong>Anteckningar:</strong><br>${esc(f.notes)}</p>`:''}
+ </div>
+ <div class="form-actions">
+  <button class="btn primary" onclick="editField(${f.id})">✏️ Redigera</button>
+ </div>
+ <h2>Historik</h2>
+ <div class="card">${events.length?events.map(eventHtml).join(''):'<div class="empty">Inga registrerade händelser för denna åker.</div>'}</div>`;
+ document.getElementById('modal').classList.remove('hidden');
+}
+function editField(id){
+ const f=db.fields.find(x=>x.id===id); if(!f)return;
+ document.getElementById('modalbox').innerHTML=`<div class="row"><h2 style="margin-top:0">Redigera åker</h2><button class="btn secondary" onclick="closeModal()">Stäng</button></div>
+ <form onsubmit="saveField(event,${id})">
+  <label>Namn / nummer</label><input name="name" required value="${esc(f.name)}">
+  <label>Areal (hektar)</label><input name="area" inputmode="decimal" value="${esc(f.area||'')}">
+  <label>Användning / gröda</label><input name="use" value="${esc(f.use||'')}">
+  <label>Anteckningar</label><textarea name="notes">${esc(f.notes||'')}</textarea>
+  <div class="form-actions"><button class="btn primary">Spara ändringar</button><button type="button" class="btn secondary" onclick="fieldDetail(${id})">Avbryt</button></div>
+ </form>`;
+ document.getElementById('modal').classList.remove('hidden');
+}
+function saveField(ev,id){
+ ev.preventDefault();
+ const f=db.fields.find(x=>x.id===id); if(!f)return;
+ const data=new FormData(ev.target);
+ const oldName=f.name;
+ f.name=data.get('name');
+ f.area=data.get('area');
+ f.use=data.get('use');
+ f.notes=data.get('notes');
+ // Keep existing journal links consistent if the field was renamed.
+ db.events.forEach(e=>{if(e.refType==='field'&&String(e.refId)===String(oldName))e.refId=f.name;});
+ save(); fieldDetail(id); render();
+}
+function animalSpeciesLabel(a){
+ return a ? (a.species||a.category||'Annat') : 'Annat';
+}
+function pastureSpeciesLastGrazed(f, species){
+ const hist=Array.isArray(f.grazingHistory)?f.grazingHistory:[];
+ const dates=hist.filter(h=>h.species===species && h.endDate).map(h=>h.endDate).sort();
+ return dates.length?dates[dates.length-1]:'';
+}
+function pastureSpeciesList(f){
+ const species=new Set();
+ (f.grazingHistory||[]).forEach(h=>{if(h.species)species.add(h.species)});
+ (f.animalIds||[]).forEach(id=>{const a=db.animals.find(x=>String(x.id)===String(id));if(a)species.add(animalSpeciesLabel(a))});
+ return [...species];
+}
+function currentPastureAnimals(f){
+ return (f.animalIds||[]).map(id=>db.animals.find(a=>String(a.id)===String(id))).filter(Boolean);
+}
+function pastureAnimalSummary(f){
+ const ids=Array.isArray(f.animalIds)?f.animalIds:[];
+ if(!ids.length)return 'Tom hage';
+ const names=ids.map(id=>{
+  const a=db.animals.find(x=>String(x.id)===String(id));
+  return a ? ((a.name?a.name+' · ':'')+(a.category||a.species)+(a.seId?' · '+a.seId:'')) : null;
+ }).filter(Boolean);
+ return names.length ? names.join(', ') : 'Tom hage';
+}
+function pastureDetail(id){
+ const f=db.pastures.find(x=>x.id===id); if(!f)return;
+ const events=db.events.filter(e=>e.refType==='pasture'&&String(e.refId)===String(f.id)).sort((a,b)=>b.date.localeCompare(a.date));
+ const current=currentPastureAnimals(f);
+ const speciesList=pastureSpeciesList(f);
+ const grazingRows=speciesList.map(species=>{
+   const last=pastureSpeciesLastGrazed(f,species);
+   return `<div class="listitem"><div class="row"><strong>${esc(species)}</strong><span class="pill">${last?'Senast: '+svDate(last):'Ingen registrering'}</span></div></div>`;
+ }).join('');
+ document.getElementById('modalbox').innerHTML=`<div class="row"><h2 style="margin-top:0">${esc(f.name)}</h2><button class="btn secondary" onclick="closeModal()">Stäng</button></div>
+ <div class="card">
+  <div class="row"><strong>Areal</strong><span>${esc(f.area||'—')} ${f.area?'ha':''}</span></div>
+  <div style="margin-top:12px"><strong>Betar nu</strong><div class="small" style="margin-top:5px">${esc(pastureAnimalSummary(f))}</div></div>
+  <div style="margin-top:12px"><strong>Flyttade in</strong><div class="small" style="margin-top:5px">${f.currentMoveDate?svDate(f.currentMoveDate):'Inget datum registrerat'}</div></div>
+  ${f.notes?`<p><strong>Anteckningar:</strong><br>${esc(f.notes)}</p>`:''}
+ </div>
+ <h2>Beteshistorik</h2>
+ <div class="card">${grazingRows||'<div class="empty">Ingen beteshistorik registrerad ännu.</div>'}</div>
+ <div class="form-actions"><button class="btn primary" onclick="editPasture(${f.id})">✏️ Redigera</button></div>
+ <h2>Händelsehistorik</h2>
+ <div class="card">${events.length?events.map(eventHtml).join(''):'<div class="empty">Inga registrerade händelser för denna hage.</div>'}</div>`;
+ document.getElementById('modal').classList.remove('hidden');
+}
+
+function editAnimal(id){
+ const a=db.animals.find(x=>x.id===id); if(!a)return;
+ const speciesOptions=['Ko','Get','Höna','Anka','Får','Häst','Annat'];
+ // Äldre djur kan ha fått "Tjur" eller "Kviga" sparat som art.
+ // Tolka dessa korrekt som Ko + rätt kön vid redigering.
+ const legacyCowSex = (a.species==='Tjur'||a.species==='Kviga') ? a.species : '';
+ if(legacyCowSex){
+   a.species='Ko';
+   a.category=legacyCowSex;
+ }
+ document.getElementById('modalbox').innerHTML=`<div class="row"><h2 style="margin-top:0">Redigera djur</h2><button class="btn secondary" onclick="animalDetail(${id})">Tillbaka</button></div>
+ <form onsubmit="saveAnimalEdit(event,${id})">
+  <label>Art</label><select name="species" id="editAnimalSpecies">${speciesOptions.map(x=>`<option ${((a.species===x)|| (a.species && !speciesOptions.includes(a.species)&&x==='Annat'))?'selected':''}>${x}</option>`).join('')}</select>
+  <div id="editCustomSpeciesWrap" class="${a.species==='Annat'?'':'hidden'}">
+   <label>Vilket djur?</label><input name="customSpecies" id="editCustomSpecies" value="${speciesOptions.includes(a.species)?'':esc(a.species||'')}" placeholder="T.ex. Hund, Katt eller Häst">
+  </div>
+  <label>Kön / typ</label><select name="category" id="editAnimalCategory"></select>
+  <label>Namn</label><input name="name" value="${esc(a.name||'')}" placeholder="T.ex. Agnes">
+  <label>SE-nummer / ID-nummer <span class="small">(valfritt)</span></label><input name="seId" value="${esc(a.seId||'')}" placeholder="T.ex. SE123456789">
+  <label>Hage <span class="small">(valfritt)</span></label>
+  <select name="pastureId" id="editAnimalPasture">
+   <option value="">Ingen hage</option>
+   ${db.pastures.map(h=>`<option value="${h.id}" ${String(a.pastureId)===String(h.id)||String(a.pasture)===String(h.name)?'selected':''}>${esc(h.name)}</option>`).join('')}
+  </select>
+  <label>Ursprung</label><select name="origin" id="editAnimalOrigin"><option ${a.origin==='Född/kläckt på gården'?'selected':''}>Född/kläckt på gården</option><option ${a.origin==='Inköpt'?'selected':''}>Inköpt</option></select>
+  <div id="editPurchaseWrap" class="${a.origin==='Inköpt'?'':'hidden'}"><label>Inköpsdatum</label><input name="purchaseDate" type="date" value="${esc(a.purchaseDate||'')}"></div>
+  ${a.category==='Broiler'?`<label>Inköps-/ankomstdatum</label><input name="broilerStartDate" type="date" value="${esc(a.broilerStartDate||a.purchaseDate||'')}"><label>Planerat slaktdatum <span class="small">(valfritt)</span></label><input name="broilerSlaughterDate" type="date" value="${esc(a.broilerSlaughterDate||'')}">`:''}
+  <label>Födelsedatum</label><input name="birth" type="date" value="${esc(a.birth||'')}">
+  <label>Mor (valfritt)</label><select name="mother"><option value="">Ingen</option>${db.animals.filter(x=>x.id!==a.id).map(x=>`<option value="${x.id}" ${String(a.mother)===String(x.id)?'selected':''}>${esc(x.name?x.name+' · ':'')}${esc(x.category||x.species)}${x.seId?' · '+esc(x.seId):''}</option>`).join('')}</select>
+  <label>Far (valfritt)</label><select name="father"><option value="">Ingen</option>${db.animals.filter(x=>x.id!==a.id).map(x=>`<option value="${x.id}" ${String(a.father)===String(x.id)?'selected':''}>${esc(x.name?x.name+' · ':'')}${esc(x.category||x.species)}${x.seId?' · '+esc(x.seId):''}</option>`).join('')}</select>
+  <label>Status</label><select name="status"><option ${a.status==='Aktiv'?'selected':''}>Aktiv</option><option ${a.status==='Till slakt'?'selected':''}>Till slakt</option><option ${a.status==='Slaktad'?'selected':''}>Slaktad</option><option ${a.status==='Såld'?'selected':''}>Såld</option><option ${a.status==='Död'?'selected':''}>Död</option><option ${a.status==='Annat'?'selected':''}>Annat</option></select>
+  <label>Anteckningar</label><textarea name="notes">${esc(a.notes||'')}</textarea>
+  <div class="form-actions"><button class="btn primary">Spara ändringar</button><button type="button" class="btn secondary" onclick="animalDetail(${id})">Avbryt</button></div>
+ </form>`;
+ const speciesEl=document.getElementById('editAnimalSpecies');
+ const catEl=document.getElementById('editAnimalCategory');
+ function setEditCategories(species){
+   const cats=species==='Get'?['Get','Bock']:species==='Ko'?['Ko','Kviga','Tjur']:species==='Höna'?['Höna','Tupp','Kyckling','Broiler']:species==='Anka'?['Anka','Drake']:species==='Får'?['Får','Bagge']:species==='Häst'?['Sto','Hingst','Valack']:['Hona','Hane'];
+   catEl.innerHTML=cats.map(c=>`<option ${c===(a.category||'')?'selected':''}>${c}</option>`).join('');
+   document.getElementById('editCustomSpeciesWrap').classList.toggle('hidden',species!=='Annat');
+ }
+ speciesEl.onchange=()=>setEditCategories(speciesEl.value);
+ document.getElementById('editAnimalOrigin').onchange=()=>{
+   document.getElementById('editPurchaseWrap').classList.toggle('hidden',document.getElementById('editAnimalOrigin').value!=='Inköpt');
+ };
+ setEditCategories(speciesEl.value);
+ document.getElementById('modal').classList.remove('hidden');
+}
+function saveAnimalEdit(ev,id){
+ ev.preventDefault();
+ const a=db.animals.find(x=>x.id===id); if(!a)return;
+ const f=new FormData(ev.target);
+ const selectedSpecies=f.get('species');
+ const custom=(f.get('customSpecies')||'').trim();
+ a.species=selectedSpecies==='Annat'&&custom?custom:selectedSpecies;
+ a.category=f.get('category');
+ if(a.species==='Ko' && !['Ko','Kviga','Tjur'].includes(a.category)) a.category='Ko';
+ a.name=f.get('name');
+ a.seId=f.get('seId');
+   a.pastureId=f.get('pastureId')||'';
+   const selectedPasture=db.pastures.find(h=>String(h.id)===String(a.pastureId));
+   a.pasture=selectedPasture ? selectedPasture.name : '';
+   db.pastures.forEach(h=>{ if(Array.isArray(h.animalIds)) h.animalIds=h.animalIds.filter(x=>String(x)!==String(a.id)); });
+   if(selectedPasture){
+    if(!Array.isArray(selectedPasture.animalIds)) selectedPasture.animalIds=[];
+    if(!selectedPasture.animalIds.some(x=>String(x)===String(a.id))) selectedPasture.animalIds.push(a.id);
+   }
+ a.origin=f.get('origin');
+ a.purchaseDate=f.get('purchaseDate')||'';
+ if(a.category==='Broiler'){
+   a.broilerStartDate=f.get('broilerStartDate')||a.broilerStartDate||a.purchaseDate||'';
+   a.broilerSlaughterDate=f.get('broilerSlaughterDate')||'';
+   a.plannedSlaughter=!!a.broilerSlaughterDate;
+   if(a.plannedSlaughter)a.status='Till slakt';
+   else if(a.status==='Till slakt')a.status='Aktiv';
+ }
+ a.birth=f.get('birth');
+ a.mother=f.get('mother');
+ a.father=f.get('father');
+ a.status=f.get('status');
+ a.plannedSlaughter=a.status==='Till slakt' ? true : (a.status==='Slaktad' ? false : !!a.plannedSlaughter);
+ a.notes=f.get('notes');
+ if(a.status!=='Slaktad') a.slaughterDate='';
+ save(); animalDetail(id); render();
+}
+function openSlaughter(id){
+ const a=db.animals.find(x=>x.id===id); if(!a)return;
+ document.getElementById('modalbox').innerHTML=`<div class="row"><h2 style="margin-top:0">Registrera slakt</h2><button class="btn secondary" onclick="closeModal()">Stäng</button></div>
+ <form onsubmit="saveSlaughter(event,${id})">
+  <label>Slaktdatum</label><input name="date" type="date" value="${today()}" required>
+  <label>Anteckning</label><textarea name="desc" placeholder="T.ex. slakteri eller egen slakt"></textarea>
+  <div class="form-actions"><button class="btn primary">Registrera slakt</button><button type="button" class="btn secondary" onclick="closeModal()">Avbryt</button></div>
+ </form>`;
+ document.getElementById('modal').classList.remove('hidden');
+}
+function saveSlaughter(ev,id){
+ ev.preventDefault();
+ const a=db.animals.find(x=>x.id===id); if(!a)return;
+ const f=new FormData(ev.target);
+ a.status='Slaktad';
+ a.plannedSlaughter=false;
+ a.slaughterDate=f.get('date');
+ db.events.push({id:Date.now(),date:f.get('date'),cat:'Djur',title:'Slakt – '+(a.name||a.category||a.species),desc:f.get('desc')||'',refType:'animal',refId:String(a.id)});
+ save();closeModal();render();
+}
+function editPasture(id){
+ const f=db.pastures.find(x=>x.id===id); if(!f)return;
+ const selected=Array.isArray(f.animalIds)?f.animalIds.map(String):[];
+ document.getElementById('modalbox').innerHTML=`<div class="row"><h2 style="margin-top:0">Redigera hage</h2><button class="btn secondary" onclick="closeModal()">Stäng</button></div>
+ <form onsubmit="savePasture(event,${id})">
+  <label>Namn / nummer</label><input name="name" required value="${esc(f.name)}">
+  <label>Areal (hektar)</label><input name="area" inputmode="decimal" value="${esc(f.area||'')}">
+  <label>Vilka djur betar här nu?</label>
+  <div class="card" style="padding:8px;margin:0;background:#fafbf7">
+   ${db.animals.length ? db.animals.map(a=>`<label style="display:flex;align-items:center;gap:10px;padding:10px 6px;margin:0;border-bottom:1px solid var(--line);font-weight:500">
+     <input type="checkbox" name="animalIds" value="${a.id}" ${selected.includes(String(a.id))?'checked':''} style="width:20px;height:20px;flex:0 0 auto">
+     <span><strong>${esc(a.name?a.name+' · ':'')}${esc(a.category||a.species)}</strong>${a.seId?`<span class="small"> · ${esc(a.seId)}</span>`:''}</span>
+    </label>`).join('') : '<div class="empty">Inga djur finns registrerade ännu.</div>'}
+  </div>
+  <div class="small" style="margin-top:5px">Du kan välja hur många djur som helst, även från olika arter.</div>
+  <label>Datum då nuvarande djur flyttades in</label>
+  <input name="currentMoveDate" type="date" value="${esc(f.currentMoveDate||'')}">
+  <div class="small" style="margin-top:5px">När du ändrar vilka djur som finns i hagen kan detta datum användas för att registrera den nya betesperioden.</div>
+  <label>Anteckningar</label><textarea name="notes">${esc(f.notes||'')}</textarea>
+  <div class="form-actions"><button class="btn primary">Spara ändringar</button><button type="button" class="btn secondary" onclick="pastureDetail(${id})">Avbryt</button></div>
+ </form>`;
+ document.getElementById('modal').classList.remove('hidden');
+}
+
+function savePasture(ev,id){
+ ev.preventDefault();
+ const f=db.pastures.find(x=>x.id===id); if(!f)return;
+ const data=new FormData(ev.target);
+ const oldIds=Array.isArray(f.animalIds)?f.animalIds.map(String):[];
+ const newIds=data.getAll('animalIds').map(String);
+ const moveDate=data.get('currentMoveDate')||'';
+ const changed=oldIds.join(',')!==newIds.join(',') || (f.currentMoveDate||'')!==moveDate;
+
+ f.name=data.get('name');
+ f.area=data.get('area');
+ f.animalIds=newIds.map(Number);
+ f.currentMoveDate=moveDate;
+ f.notes=data.get('notes');
+ if(!Array.isArray(f.grazingHistory))f.grazingHistory=[];
+
+ if(changed && moveDate){
+   // Close the previous active grazing period at the day before the new move-in date.
+   f.grazingHistory.forEach(h=>{
+     if(!h.endDate && h.startDate && h.startDate<moveDate) {
+       const d=new Date(moveDate+'T12:00:00'); d.setDate(d.getDate()-1);
+       h.endDate=d.toISOString().slice(0,10);
+     }
+   });
+   // Create one active grazing period per species represented by the selected animals.
+   const species=[...new Set(f.animalIds.map(id=>db.animals.find(a=>String(a.id)===String(id))).filter(Boolean).map(animalSpeciesLabel))];
+   species.forEach(sp=>{
+     f.grazingHistory.push({id:Date.now()+Math.random(),species:sp,startDate:moveDate,endDate:''});
+   });
+   // Add a visible journal entry about the move.
+   db.events.push({
+     id:Date.now()+1,date:moveDate,cat:'Hage',
+     title:'Flyttade djur till '+f.name,
+     desc:species.length?species.join(', '):'Hagen tömdes',
+     refType:'pasture',refId:String(f.id)
+   });
+ }
+ save(); pastureDetail(id); render();
+}
+function openVet(){
+ document.getElementById('modalbox').innerHTML=`<div class="row"><h2 style="margin-top:0">Ny veterinär</h2><button class="btn secondary" onclick="closeModal()">Stäng</button></div>
+ <form onsubmit="saveVet(event)">
+  <label>Namn</label><input name="name" required placeholder="T.ex. Distriktsveterinärerna">
+  <label>Typ</label><input name="type" placeholder="T.ex. Distriktsveterinär">
+  <label>Telefonnummer</label><input name="phone" type="tel">
+  <label>Anteckningar</label><textarea name="notes" placeholder="Klinik, jour, öppettider osv."></textarea>
+  <div class="form-actions"><button class="btn primary">Spara veterinär</button><button type="button" class="btn secondary" onclick="closeModal()">Avbryt</button></div></form>`;
+ document.getElementById('modal').classList.remove('hidden');
+}
+function saveVet(ev){
+ ev.preventDefault();const f=new FormData(ev.target);
+ db.veterinarians.push({id:Date.now(),name:f.get('name'),type:f.get('type'),phone:f.get('phone'),notes:f.get('notes')});
+ save();closeModal();render();
+}
+function machines(m){
+ m.innerHTML=`<div class="row"><h1>Maskiner</h1><button class="btn primary" onclick="openMachine()">＋ Ny maskin</button></div>
+ <div class="card">${(db.machines||[]).length?db.machines.map(x=>`<div class="listitem" onclick="machineDetail(${x.id})" style="cursor:pointer">
+   <div class="row"><strong>${esc(x.name)}</strong><span class="pill">${esc(x.model||'Maskin')}</span></div>
+   <div class="small">${x.hours?esc(x.hours)+' drifttimmar · ':''}${x.notes?esc(x.notes):'Ingen anteckning'}</div>
+   <div class="small" style="margin-top:4px;color:var(--green);font-weight:700">Tryck för detaljer ›</div>
+  </div>`).join(''):'<div class="empty">Inga maskiner registrerade.</div>'}</div>`;
+}
+function machineDetail(id){
+ const x=db.machines.find(m=>m.id===id); if(!x)return;
+ const ev=db.events.filter(e=>e.refType==='machine'&&String(e.refId)===String(id)).sort((a,b)=>b.date.localeCompare(a.date));
+ document.getElementById('modalbox').innerHTML=`<div class="row"><h2 style="margin-top:0">${esc(x.name)}</h2><button class="btn secondary" onclick="closeModal()">Stäng</button></div>
+ <div class="card"><p><strong>Modell:</strong> ${esc(x.model||'—')}<br><strong>Drifttimmar:</strong> ${esc(x.hours||'—')}</p>${x.notes?`<p><strong>Anteckningar:</strong><br>${esc(x.notes)}</p>`:''}</div>
+ <div class="form-actions"><button class="btn primary" onclick="editMachine(${x.id})">✏️ Redigera</button><button class="btn secondary" onclick="openMachineEvent(${x.id})">＋ Ny händelse</button></div>
+ <h2>Historik</h2><div class="card">${ev.length?ev.map(eventHtml).join(''):'<div class="empty">Inga händelser för maskinen.</div>'}</div>`;
+ document.getElementById('modal').classList.remove('hidden');
+}
+function openMachineEvent(machineId){
+ const x=db.machines.find(m=>m.id===machineId);if(!x)return;
+ document.getElementById('modalbox').innerHTML=`<div class="row"><h2 style="margin-top:0">${esc(x.name)} – Ny händelse</h2><button class="btn secondary" onclick="closeModal()">Stäng</button></div>
+ <form onsubmit="saveMachineEvent(event,${machineId})">
+  <label>Datum</label><input name="date" type="date" value="${today()}" required>
+  <label>Tid</label><input name="time" type="time" value="${currentTime()}">
+  <label>Typ av händelse</label>
+  <select name="machineEventType">
+   <option>Underhåll</option>
+   <option>Tankat</option>
+   <option>Service</option>
+   <option>Reparation</option>
+   <option>Filterbyte</option>
+   <option>Oljebyte</option>
+   <option>Kontroll</option>
+   <option>Besiktning</option>
+   <option>Reservdel</option>
+   <option>Övrigt</option>
+  </select>
+  <label>Mätarställning <span class="small">(valfritt)</span></label>
+  <input name="hours" inputmode="decimal" value="${esc(x.hours||'')}" placeholder="T.ex. 12480">
+  <label>Beskrivning</label>
+  <textarea name="desc" rows="8" placeholder="Vad gjordes med traktorn? Vilka delar byttes, vad reparerades, vilken service utfördes osv."></textarea>
+  <div class="form-actions"><button class="btn primary">Spara</button><button type="button" class="btn secondary" onclick="closeModal()">Avbryt</button></div>
+ </form>`;
+ document.getElementById('modal').classList.remove('hidden');
+}
+function saveMachineEvent(ev,machineId){
+ ev.preventDefault();
+ const x=db.machines.find(m=>m.id===machineId);if(!x)return;
+ const f=new FormData(ev.target);
+ const hours=f.get('hours')||'';
+ if(hours)x.hours=hours;
+ db.events.push({
+  id:Date.now(),
+  date:f.get('date'),
+  time:f.get('time')||'',
+  cat:'Maskin',
+  title:(x.name||'Maskin')+' – '+f.get('machineEventType'),
+  desc:f.get('desc')||'',
+  refType:'machine',
+  refId:String(machineId),
+  machineEventType:f.get('machineEventType'),
+  machineHours:hours
+ });
+ save(); closeModal(); machineDetail(machineId); render();
+}
+function openMachine(){
+ document.getElementById('modalbox').innerHTML=`<div class="row"><h2 style="margin-top:0">Ny maskin</h2><button class="btn secondary" onclick="closeModal()">Stäng</button></div>
+ <form onsubmit="saveMachine(event)">
+  <label>Namn</label><input name="name" required placeholder="T.ex. Traktor">
+  <label>Modell</label><input name="model" placeholder="Modell">
+  <label>Drifttimmar</label><input name="hours" inputmode="decimal" placeholder="T.ex. 12480">
+  <label>Anteckningar</label><textarea name="notes"></textarea>
+  <div class="form-actions"><button class="btn primary">Spara</button><button type="button" class="btn secondary" onclick="closeModal()">Avbryt</button></div>
+ </form>`;
+ document.getElementById('modal').classList.remove('hidden');
+}
+function saveMachine(ev){
+ ev.preventDefault();const f=new FormData(ev.target);
+ db.machines.push({id:Date.now(),name:f.get('name'),model:f.get('model'),hours:f.get('hours'),notes:f.get('notes')});
+ save();closeModal();render();
+}
+function editMachine(id){
+ const x=db.machines.find(m=>m.id===id);if(!x)return;
+ document.getElementById('modalbox').innerHTML=`<div class="row"><h2 style="margin-top:0">Redigera maskin</h2><button class="btn secondary" onclick="closeModal()">Stäng</button></div>
+ <form onsubmit="saveMachineEdit(event,${id})">
+  <label>Namn</label><input name="name" required value="${esc(x.name)}">
+  <label>Modell</label><input name="model" value="${esc(x.model||'')}">
+  <label>Drifttimmar</label><input name="hours" inputmode="decimal" value="${esc(x.hours||'')}">
+  <label>Anteckningar</label><textarea name="notes">${esc(x.notes||'')}</textarea>
+  <div class="form-actions"><button class="btn primary">Spara ändringar</button><button type="button" class="btn secondary" onclick="machineDetail(${id})">Avbryt</button></div>
+ </form>`;
+ document.getElementById('modal').classList.remove('hidden');
+}
+function saveMachineEdit(ev,id){
+ ev.preventDefault();const x=db.machines.find(m=>m.id===id);if(!x)return;
+ const f=new FormData(ev.target);x.name=f.get('name');x.model=f.get('model');x.hours=f.get('hours');x.notes=f.get('notes');
+ save();machineDetail(id);render();
+}
+function farm(m){
+ m.innerHTML=`<h1>Gården</h1>
+ <h2>Åkrar</h2><div class="card">${(db.fields||[]).map(f=>`<div class="listitem" onclick="fieldDetail(${f.id})" style="cursor:pointer"><div class="row"><strong>${esc(f.name)}</strong><span class="pill">${esc(f.area)} ha</span></div><div class="small">${esc(f.use)}</div><div class="small" style="margin-top:4px;color:var(--green)">Tryck för att visa och redigera ›</div></div>`).join('')}</div>
+ <h2>Hagar</h2><div class="card">${(db.pastures||[]).map(f=>`<div class="listitem" onclick="pastureDetail(${f.id})" style="cursor:pointer"><div class="row"><strong>${esc(f.name)}</strong><span class="pill">${esc(f.area||'')} ${f.area?'ha':''}</span></div><div class="small">Betar nu: ${pastureAnimalSummary(f)}</div><div class="small" style="margin-top:4px;color:var(--green)">Tryck för att visa och redigera ›</div></div>`).join('')}</div>
+ <h2>Karta</h2>
+ <div class="card">
+  <div style="padding:18px;border:1px solid var(--line);border-radius:14px;background:#f6f3ea;">
+   <strong>Gårdskarta</strong>
+   <p class="small" style="margin:8px 0 14px">Den inbäddade OpenStreetMap-kartan är borttagen här eftersom en lokal HTML-fil kan blockeras från att läsa externa kartor. Det var den som gav nätverksrutan och skickade dig tillbaka till Översikt.</p>
+   <a class="btn primary" href="https://www.openstreetmap.org/?mlat=59.325&mlon=18.065#map=12/59.325/18.065" target="_blank" rel="noopener">🗺️ Öppna karta</a>
+  </div>
+  <p class="small" style="margin-top:10px">Nästa steg kan vara att koppla gårdens egna hagar och åkrar till kartan.</p>
+ </div>
+ <h2>Maskiner</h2><div class="card">${db.machines.map(x=>`<div class="listitem"><strong>${esc(x.name)}</strong><div class="small">${esc(x.model||'Ingen modell angiven')}${x.hours?' · '+esc(x.hours)+' timmar':''}</div></div>`).join('')}</div>
+ <h2>Veterinärer</h2><div class="card">${db.veterinarians.length?db.veterinarians.map(v=>`<div class="listitem"><div class="row"><strong>${esc(v.name)}</strong><span class="pill">${esc(v.type||'Veterinär')}</span></div><div class="small">${esc(v.phone||'Inget nummer')}</div>${v.notes?`<div class="small">${esc(v.notes)}</div>`:''}</div>`).join(''):'<div class="empty">Ingen veterinär registrerad.</div>'}<div class="form-actions"><button class="btn primary" onclick="openVet()">＋ Lägg till veterinär</button></div></div>
+ <h2>Påminnelser</h2><div class="card">${db.reminders.length?db.reminders.map(r=>`<div class="listitem"><div class="row"><strong>${esc(r.title)}</strong><span class="pill">${esc(r.category||'Övrigt')}</span></div><div class="small">${svDate(r.date)}${r.time?' · '+esc(r.time):''}</div><div class="small">${esc(r.desc||'')}</div><button class="btn secondary" onclick="toggleReminder(${r.id})">${r.done?'Återställ':'✓ Markera utförd'}</button></div>`).join(''):'<div class="empty">Inga påminnelser.</div>'}</div>`;
+}
+function resetMedicineFields(){
+ const wrap=document.getElementById('medicineAdditionalFields');
+ if(wrap) wrap.innerHTML='';
+}
+function addMedicineField(){
+ const wrap=document.getElementById('medicineAdditionalFields');
+ if(!wrap)return;
+ const count=wrap.querySelectorAll('[data-medicine-row]').length+2;
+ if(count>5){alert('Du kan lägga till högst 5 mediciner i samma händelse.');return;}
+ const row=document.createElement('div');
+ row.setAttribute('data-medicine-row','');
+ row.style.marginTop='10px';
+ row.innerHTML=`<label>Medicin ${count}</label><input name="medicine${count}" placeholder="Namn på medicin">
+ <label>Mängd / dos ${count}</label><input name="medicineDose${count}" placeholder="T.ex. 5 ml eller 2 tabletter">`;
+ wrap.appendChild(row);
+}
+function openEvent(date=today(), animalId=''){
+ const animals=Array.isArray(db.animals)?db.animals:[];
+ const vets=Array.isArray(db.veterinarians)?db.veterinarians:[];
+ const pastures=Array.isArray(db.pastures)?db.pastures:[];
+ const fields=Array.isArray(db.fields)?db.fields:[];
+ const machines=Array.isArray(db.machines)?db.machines:[];
+
+ const animalOptions=buildEventAnimalOptions('animal',animalId);
+ const vetOptions=vets.map(v=>`<option value="${esc(v.id)}">${esc(v.name)}${v.phone?' · '+esc(v.phone):''}</option>`).join('');
+ const pastureOptions=pastures.map(f=>`<option value="pasture:${esc(f.id)}">Hage: ${esc(f.name)}</option>`).join('');
+ const fieldOptions=fields.map(f=>`<option value="field:${esc(f.name)}">Åker: ${esc(f.name)}</option>`).join('');
+ const machineOptions=machines.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}${x.model?' · '+esc(x.model):''}</option>`).join('');
+
+ const box=document.getElementById('modalbox');
+ const modal=document.getElementById('modal');
+ if(!box||!modal)return;
+
+ box.className='modalbox';
+ box.innerHTML=`<div class="row"><h2 style="margin-top:0">Ny händelse</h2><button class="btn secondary" type="button" id="closeNewEvent">Stäng</button></div>
+ <form id="newEventForm">
+  <label>Datum</label><input name="date" type="date" value="${esc(date||today())}">
+  <label>Tid</label><input name="time" type="time" value="${currentTime()}">
+
+  <label>Kategori</label>
+  <select name="cat" id="eventCat" onchange="updateEventCategoryFields()">
+   <option>Djur</option><option>Åker</option><option>Hage</option><option>Maskin</option><option>Underhåll</option><option>Inköp</option><option>Övrigt</option>
+  </select>
+
+  <div id="animalEventField">
+   <label>Vilket djur?</label>
+   <select name="animalEvent" id="animalEvent"><option value="">Välj djur</option>${animalOptions}</select>
+  </div>
+
+  <div id="animalSubcategoryField">
+   <label>Djurhändelse</label>
+   <select name="animalEventType" id="animalEventType"><option value="">Välj djurhändelse</option></select>
+   <div id="animalEventModeHint" class="small" style="margin-top:6px"></div>
+  </div>
+
+  <div id="birthFields" class="hidden">
+   <label>Kön <span class="small">(valfritt)</span></label><select name="birthSex"><option value="">Välj kön</option><option>Kviga</option><option>Tjur</option><option>Okänt</option></select>
+   <label>SE-nummer <span class="small">(valfritt)</span></label><input name="birthSeNumber" placeholder="SE-nummer">
+   <label>Lägg till som nytt djur?</label><select name="birthAddAnimal"><option value="nej">Nej</option><option value="ja">Ja</option></select>
+  </div>
+  <div id="hatchFields" class="hidden">
+   <label>Äggens ursprung</label><select name="hatchOrigin"><option>Hönsen på gården</option><option>Inköpta ägg</option></select>
+   <label>Antal kläckta</label><input name="hatchCount" type="number" min="1" value="1">
+   <label>Kön <span class="small">(valfritt)</span></label><select name="hatchSex"><option value="">Inte bestämt</option><option>Hona</option><option>Hane</option><option>Blandat/okänt</option></select>
+   <label>Lägg till som nya djur?</label><select name="hatchAddAnimal"><option value="nej">Nej</option><option value="ja">Ja</option></select>
+  </div>
+
+  <div id="grazingMoveFields" class="hidden">
+   <label>Koppla till hage</label>
+   <select name="grazingDestination" id="grazingDestination">
+    <option value="">Välj hage</option>
+    ${pastureOptions}
+    ${fieldOptions}
+   </select>
+   ${pastures.length ? '' : '<div class="small" style="margin-top:6px">Det finns inga hagar registrerade ännu. Skapa en hage under Hagar först.</div>'}
+  </div>
+
+  <div id="machineEventFields" class="hidden">
+   <label>Vilken maskin?</label>
+   <select name="machineEventMachine" id="machineEventMachine"><option value="">Välj maskin</option>${machineOptions}</select>
+   <label>Typ av händelse</label>
+   <select name="machineEventType" id="machineEventType">
+    <option>Underhåll</option><option>Tankat</option><option>Service</option><option>Reparation</option><option>Filterbyte</option><option>Oljebyte</option><option>Kontroll</option><option>Besiktning</option><option>Reservdel</option><option>Övrigt</option>
+   </select>
+   <label>Mätarställning <span class="small">(valfritt)</span></label>
+   <input name="machineHours" inputmode="decimal" placeholder="T.ex. 12480">
+   <div id="fuelFields" class="hidden">
+    <label>Antal liter <span class="small">(valfritt)</span></label>
+    <input name="fuelLiters" inputmode="decimal" placeholder="T.ex. 85">
+    <label>Pris totalt (kr) <span class="small">(valfritt)</span></label>
+    <input name="fuelPrice" inputmode="decimal" placeholder="T.ex. 1450">
+    <div id="fuelPricePerLiter" class="card hidden" style="margin-top:12px;padding:12px;text-align:center;background:#eef3ea;border-color:#cbd8c6">
+     <div class="small">Literpris</div><div id="fuelPricePerLiterValue" style="font-size:22px;font-weight:800;color:var(--green)">—</div>
+    </div>
+   </div>
+  </div>
+
+  <div id="purchaseFields" class="hidden">
+   <label>Typ av inköp</label>
+   <select name="purchaseType" id="purchaseType" onchange="updatePurchaseFields()">
+    <option>Foder</option>
+    <option>Strö</option>
+    <option>Djurtillbehör</option>
+    <option>Maskindelar</option>
+    <option>Förbrukningsmaterial</option>
+    <option>Övrigt</option>
+   </select>
+
+   <div id="feedFields">
+    <label>Vilket foder?</label>
+    <input name="feedType" id="feedType" placeholder="T.ex. havrekross, värpfoder, hundmat eller betfor">
+
+    <label>Antal kilo</label>
+    <input name="feedAmount" inputmode="decimal" placeholder="T.ex. 25">
+
+    <label>Pris totalt (kr)</label>
+    <input name="feedPrice" inputmode="decimal" placeholder="T.ex. 389">
+    <label>Pris</label>
+    <select name="feedPriceBasis">
+     <option value="inkl. moms">Inklusive moms</option>
+     <option value="exkl. moms">Exklusive moms</option>
+    </select>
+   </div>
+  </div>
+
+  <div id="dewormingFields" class="hidden">
+   <label>Avmaskningsmedel</label><input name="dewormingProduct" placeholder="T.ex. Ivomec">
+   <label>Mängd / dos</label><input name="dewormingDose" placeholder="T.ex. 1,5 ml">
+  </div>
+
+  <div id="medicineFields" class="hidden">
+   <h3 style="font-size:16px;margin:8px 0">Medicin</h3>
+   <label>Medicin 1</label><input name="medicine1" placeholder="Namn på medicin">
+   <label>Mängd / dos 1</label><input name="medicineDose1" placeholder="T.ex. 5 ml eller 2 tabletter">
+   <div id="medicineAdditionalFields"></div>
+   <button type="button" class="btn secondary" id="addMedicineButton">＋ Lägg till medicin</button>
+   <div class="small" style="margin-top:6px">Du kan lägga till upp till 5 mediciner i samma händelse.</div>
+  </div>
+
+  <div id="healthFields" class="hidden">
+   <label>Symptom</label><textarea name="symptoms"></textarea>
+   <label>Vad behöver göras?</label><textarea name="neededAction"></textarea>
+   <label>Behöver djuret medicin?</label><select name="needsMedicine" id="needsMedicine"><option>Nej</option><option>Ja</option></select>
+   <div id="medicineReminderWrap" class="hidden"><label>Påminnelse om medicin</label><input name="medicineReminderDate" type="date"><label>Medicininstruktion</label><input name="medicineInstruction"></div>
+   <label>Är veterinär kontaktad?</label><select name="vetContacted" id="vetContacted"><option>Nej</option><option>Ja</option></select>
+   <div id="vetFields" class="hidden"><label>Vilken veterinär?</label><select name="vetId"><option value="">Välj veterinär</option>${vetOptions}</select><label>Vad sa veterinären?</label><textarea name="vetAdvice"></textarea></div>
+  </div>
+
+  <div id="vetVisitFields" class="hidden">
+   <label>Veterinär (valfritt)</label>
+   <select name="vetVisitId">
+    <option value="">Välj veterinär</option>
+   </select>
+
+   <label>Mediciner (valfritt)</label>
+   <div class="vet-med-grid">
+    <div>
+     <label>Medicin</label>
+     <input type="text" name="vetMedicine" placeholder="T.ex. Metacam">
+    </div>
+    <div>
+     <label>Dos</label>
+     <input type="text" name="vetMedicineDose" placeholder="T.ex. 10 ml">
+    </div>
+    <div>
+     <label>Hur ofta medicinen ska ges</label>
+     <input type="text" name="vetMedicineFrequency" placeholder="T.ex. 1 gång/dag">
+    </div>
+    <div>
+     <label>Hur medicinen ska tas</label>
+     <select name="vetMedicineAdministration" id="vetMedicineAdministration">
+      <option value="">Välj hur medicinen ges</option>
+      <option>I samband med mat</option>
+      <option>I vattnet</option>
+      <option>Tuggtablett</option>
+      <option>Direkt i munnen</option>
+      <option>Spruta / injektion</option>
+      <option>På huden</option>
+      <option>Annat</option>
+     </select>
+     <input type="text" name="vetMedicineAdministrationOther" id="vetMedicineAdministrationOther"
+      placeholder="Skriv hur medicinen ska tas..."
+      style="display:none;margin-top:8px;">
+    </div>
+   </div>
+
+   <label>Andra åtgärder (valfritt)</label>
+   <textarea name="vetActions" placeholder="T.ex. sårvård, provtagning, vila eller återbesök..."></textarea>
+
+   <label>Uppföljning (valfritt)</label>
+   <textarea name="vetFollowup" placeholder="T.ex. återbesök eller vad som ska följas upp..."></textarea>
+  </div>
+
+  <label>Beskrivning</label>
+  <textarea name="desc" rows="8" placeholder="Skriv vad som hänt, vad du sett, vad som gjorts och annan viktig information..."></textarea>
+  <div class="form-actions"><button class="btn primary" type="submit">Spara</button><button class="btn secondary" type="button" id="cancelNewEvent">Avbryt</button></div>
+ </form>`;
+
+ modal.classList.remove('hidden');
+
+ document.getElementById('closeNewEvent').onclick=closeModal;
+ document.getElementById('cancelNewEvent').onclick=closeModal;
+ document.getElementById('newEventForm').onsubmit=addEvent;
+
+ const dateInput=document.querySelector('#newEventForm [name="date"]');
+ const cat=document.getElementById('eventCat');
+ const animalType=document.getElementById('animalEventType');
+ const machineType=document.getElementById('machineEventType');
+ const purchaseType=document.getElementById('purchaseType');
+ const feedType=document.getElementById('feedType');
+ const needsMedicine=document.getElementById('needsMedicine');
+ const vetContacted=document.getElementById('vetContacted');
+ const fuelLiters=document.querySelector('[name="fuelLiters"]');
+ const fuelPrice=document.querySelector('[name="fuelPrice"]');
+
+ cat.onchange=updateEventCategoryFields;
+ if(dateInput)dateInput.onchange=updateAnimalEventTypeOptions;
+ animalType.onchange=updateAnimalEventFields;
+ machineType.onchange=updateEventCategoryFields;
+ if(purchaseType)purchaseType.onchange=updatePurchaseFields;
+ if(feedType)feedType.oninput=updateFeedType;
+ needsMedicine.onchange=updateMedicineReminder;
+ vetContacted.onchange=updateVetFields;
+ if(fuelLiters)fuelLiters.oninput=updateFuelPrice;
+ if(fuelPrice)fuelPrice.oninput=updateFuelPrice;
+ document.getElementById('addMedicineButton').onclick=addMedicineField;
+
+ if(animalId)document.getElementById('animalEvent').value=animalId;
+ resetMedicineFields();
+ updateEventCategoryFields();
+ updateAnimalEventTypeOptions();
+ updatePurchaseFields();
+ updateFeedType();
+ updateFuelPrice();
+}
+
+function eventDateRelation(dateValue){
+ const d=String(dateValue||today());
+ const t=today();
+ if(d>t)return 'future';
+ if(d<t)return 'past';
+ return 'today';
+}
+
+function updateAnimalEventTypeOptions(){
+ const sel=document.getElementById('animalEventType');
+ if(!sel)return;
+ const dateEl=document.querySelector('#newEventForm [name="date"]');
+ const relation=eventDateRelation(dateEl ? dateEl.value : today());
+ const historical=[
+  'Sjuk','Frisk','Flyttat till nytt bete','Avmaskad','Behandlad','Medicin',
+  'Veterinärbesök','Födelse','Kläck','Inköpt','Slaktad','Såld','Död','Övrigt'
+ ];
+ const planned=[
+  'Planerad vaccination','Planerad behandling','Planerad avmaskning','Veterinärbesök',
+  'Klövverkning','Förväntad kalvning','Förväntad killing','Planerad slakt','Planerad försäljning'
+ ];
+ // Use plain <option> elements only. Android/Chrome can behave inconsistently
+ // with dynamically-created <optgroup> elements in native select dialogs.
+ const current=sel.value||'';
+ let values=[];
+ if(relation==='future') values=planned;
+ else if(relation==='past') values=historical;
+ else values=[...planned,...historical.filter(v=>!planned.includes(v))];
+ sel.innerHTML='';
+ const placeholder=document.createElement('option');
+ placeholder.value='';
+ placeholder.textContent='Välj djurhändelse';
+ sel.appendChild(placeholder);
+ values.forEach(v=>{
+   const o=document.createElement('option');
+   o.value=v;
+   o.textContent=v;
+   sel.appendChild(o);
+ });
+ if(current && values.includes(current)) sel.value=current;
+ else sel.value='';
+ const hint=document.getElementById('animalEventModeHint');
+ if(hint){
+  hint.textContent=relation==='future' ? 'Framtida datum: välj en planerad händelse.' : relation==='past' ? 'Tidigare datum: välj en genomförd eller registrerad händelse.' : 'Idag: både planerade och genomförda händelser kan registreras.';
+ }
+ updateAnimalEventFields();
+}
+
+function updateEventCategoryFields(){
+ const cat=document.getElementById('eventCat');
+ const animalWrap=document.getElementById('animalEventField');
+ const subWrap=document.getElementById('animalSubcategoryField');
+ const healthWrap=document.getElementById('healthFields');
+ const vetVisitWrap=document.getElementById('vetVisitFields');
+ const machineWrap=document.getElementById('machineEventFields');
+ const fuelWrap=document.getElementById('fuelFields');
+ const purchaseWrap=document.getElementById('purchaseFields');
+ if(!cat)return;
+ const isAnimal=cat.value==='Djur';
+ const isMachine=cat.value==='Maskin';
+ const isPurchase=cat.value==='Inköp';
+
+ if(animalWrap)animalWrap.classList.toggle('hidden',!isAnimal);
+ if(subWrap)subWrap.classList.toggle('hidden',!isAnimal);
+ if(!isAnimal){
+  const animalSel=document.getElementById('animalEvent');
+  if(animalSel)animalSel.value='';
+  const animalTypeSel=document.getElementById('animalEventType');
+  if(animalTypeSel)animalTypeSel.value='';
+ }
+ const animalTypeValue=document.getElementById('animalEventType')?.value||'';
+ if(healthWrap)healthWrap.classList.toggle('hidden',!(isAnimal && animalTypeValue==='Sjuk'));
+ if(vetVisitWrap)vetVisitWrap.classList.toggle('hidden',!(isAnimal && animalTypeValue==='Veterinärbesök'));
+ if(machineWrap)machineWrap.classList.toggle('hidden',!isMachine);
+ if(fuelWrap)fuelWrap.classList.toggle('hidden',!(isMachine && document.getElementById('machineEventType')?.value==='Tankat'));
+ if(purchaseWrap)purchaseWrap.classList.toggle('hidden',!isPurchase);
+
+ if(isAnimal) updateAnimalEventTypeOptions();
+ else updateAnimalEventFields();
+ updateFuelPrice();
+ updatePurchaseFields();
+}
+function updatePurchaseFields(){
+ const cat=document.getElementById('eventCat');
+ const purchaseWrap=document.getElementById('purchaseFields');
+ const type=document.getElementById('purchaseType');
+ const feedWrap=document.getElementById('feedFields');
+ if(!purchaseWrap||!feedWrap)return;
+
+ const isPurchase=cat ? cat.value==='Inköp' : false;
+ purchaseWrap.classList.toggle('hidden',!isPurchase);
+
+ const isFeed=!type || type.value==='Foder';
+ feedWrap.classList.toggle('hidden',!(isPurchase && isFeed));
+}
+function updateFeedType(){}
+function updateAnimalEventFields(){
+ const type=document.getElementById('animalEventType')?.value||'';
+ ['birthFields','hatchFields','grazingMoveFields','dewormingFields','medicineFields','healthFields','vetVisitFields'].forEach(id=>{
+  const el=document.getElementById(id); if(el)el.classList.add('hidden');
+ });
+ const animalField=document.getElementById('animalEventField');
+ const category=document.getElementById('eventCat')?.value||'';
+ const showGenericAnimal=category==='Djur' && type!=='Kläck';
+ if(animalField)animalField.classList.toggle('hidden',!showGenericAnimal);
+
+ const map={'Födelse':'birthFields','Kläck':'hatchFields','Flyttat till nytt bete':'grazingMoveFields','Avmaskad':'dewormingFields','Planerad avmaskning':'dewormingFields','Medicin':'medicineFields','Planerad behandling':'medicineFields','Sjuk':'healthFields','Veterinärbesök':'vetVisitFields'};
+ const el=document.getElementById(map[type]); if(el)el.classList.remove('hidden');
+}
+function updateMedicineReminder(){
+ const sel=document.getElementById('needsMedicine'), wrap=document.getElementById('medicineReminderWrap');
+ if(sel&&wrap)wrap.classList.toggle('hidden',sel.value!=='Ja');
+}
+function updateVetFields(){
+ const sel=document.getElementById('vetContacted'), wrap=document.getElementById('vetFields');
+ if(sel&&wrap)wrap.classList.toggle('hidden',sel.value!=='Ja');
+}
+
+function addEvent(ev){
+ ev.preventDefault();
+ const f=new FormData(ev.target);
+ const cat=f.get('cat');
+ const e={
+  id:Date.now(),
+  date:f.get('date'),
+  time:f.get('time')||'',
+  cat:cat,
+  title:f.get('title'),
+  desc:f.get('desc'),
+  refType:'',
+  refId:''
+ };
+
+ if(cat==='Djur'){
+  const type=f.get('animalEventType')||'Övrigt';
+  const relation=eventDateRelation(f.get('date'));
+  const plannedTypes=['Planerad vaccination','Planerad behandling','Planerad avmaskning','Veterinärbesök','Klövverkning','Förväntad kalvning','Förväntad killing','Planerad slakt','Övrigt'];
+  if(relation==='future' && !plannedTypes.includes(type)){
+   alert('Historiska djurhändelser kan inte läggas in på ett framtida datum. Välj en planerad händelse.');
+   return;
+  }
+  const selectedRef=(f.get('animalEvent')||'').split(':');
+  const refKind=selectedRef[0]||'';
+  const selectedId=selectedRef[1]||'';
+  const aid=refKind==='animal'?selectedId:'';
+  const broodId=refKind==='brood'?selectedId:'';
+  e.refType=refKind;
+  e.refId=selectedId;
+  e.animalEventType=type;
+  if(refKind==='brood'){
+   e.refCount=broodAnimals(broodId).length;
+   e.broodId=broodId;
+  }
+  if(type==='Födelse'){
+   e.birthSex=f.get('birthSex')||'';
+   e.birthSeNumber=f.get('birthSeNumber')||'';
+   e.birthAddAnimal=f.get('birthAddAnimal')==='ja';
+  }
+  if(type==='Avmaskad' || type==='Planerad avmaskning'){
+   e.dewormingProduct=f.get('dewormingProduct')||'';
+   e.dewormingDose=f.get('dewormingDose')||'';
+  }
+  if(type==='Medicin' || type==='Planerad behandling'){
+   e.medicines=[];
+   for(let i=1;i<=5;i++){
+    const name=(f.get('medicine'+i)||'').trim();
+    const dose=(f.get('medicineDose'+i)||'').trim();
+    if(name||dose)e.medicines.push({name,dose});
+   }
+  }
+  if(type==='Veterinärbesök'){
+   e.vetVisitId=f.get('vetVisitId')||'';
+   e.vetMedicine=f.get('vetMedicine')||'';
+   e.vetMedicineDose=f.get('vetMedicineDose')||'';
+   e.vetMedicineFrequency=f.get('vetMedicineFrequency')||'';
+   e.vetMedicineAdministration=(f.get('vetMedicineAdministration')==='Annat' ? (f.get('vetMedicineAdministrationOther')||'Annat') : (f.get('vetMedicineAdministration')||''));
+   e.vetMedicineAdministrationOther=f.get('vetMedicineAdministrationOther')||'';
+   e.vetActions=f.get('vetActions')||'';
+   e.vetFollowup=f.get('vetFollowup')||'';
+   e.vetVisitMedicines=f.get('vetVisitMedicines')||'';
+   e.vetVisitActions=f.get('vetVisitActions')||'';
+   e.vetVisitFollowup=f.get('vetVisitFollowup')||'';
+  }
+  if(type==='Flyttat till nytt bete'){
+   const destination=(f.get('grazingDestination')||'').split(':');
+   e.grazingDestinationType=destination[0]||'';
+   e.grazingDestinationId=destination[1]||'';
+ }
+
+  if(aid){
+   const a=db.animals.find(x=>String(x.id)===String(aid));
+   if(a){
+    if(type==='Sjuk') a.statusSick=true;
+    if(type==='Frisk') { a.statusSick=false; a.recoveredDate=f.get('date'); }
+    if(type==='Slaktad') { a.status='Slaktad'; a.slaughterDate=f.get('date'); }
+    if(type==='Såld') a.status='Såld';
+
+    if(type==='Flyttat till nytt bete'){
+     const destinationType=e.grazingDestinationType;
+     const destinationId=e.grazingDestinationId;
+     if(destinationType==='pasture'){
+      const pasture=db.pastures.find(x=>String(x.id)===String(destinationId));
+      if(pasture){
+       a.pasture=pasture.name;
+       db.pastures.forEach(p=>{ if(Array.isArray(p.animalIds)) p.animalIds=p.animalIds.filter(id=>String(id)!==String(a.id)); });
+       if(!Array.isArray(pasture.animalIds))pasture.animalIds=[];
+       if(!pasture.animalIds.some(id=>String(id)===String(a.id)))pasture.animalIds.push(a.id);
+       pasture.currentMoveDate=f.date||'';
+       pasture.grazingHistory.push({date:f.date||'',animalId:a.id,eventId:e.id});
+      }
+     }else if(destinationType==='field'){
+      a.pasture='Åker: '+destinationId;
+     }
+    }
+   }
+  }
+
+  if(type==='Sjuk'){
+   e.symptoms=f.get('symptoms')||'';
+   e.neededAction=f.get('neededAction')||'';
+   e.needsMedicine=f.get('needsMedicine')==='Ja';
+   e.medicineInstruction=f.get('medicineInstruction')||'';
+   e.vetContacted=f.get('vetContacted')==='Ja';
+   e.vetId=f.get('vetId')||'';
+   e.vetAdvice=f.get('vetAdvice')||'';
+
+   if(e.needsMedicine && f.get('medicineReminderDate')){
+    db.reminders.push({
+     id:Date.now()+50,
+     title:'Medicininpåminnelse – '+e.title,
+     date:f.get('medicineReminderDate'),
+     time:'',
+     desc:e.medicineInstruction,
+     done:false,
+     relatedAnimal:aid
+    });
+   }
+  }
+
+  // Treat animal event type as the displayed title if the user didn't customize it.
+  const a=aid?db.animals.find(x=>String(x.id)===String(aid)):null;
+  const broodCount=refKind==='brood'?broodAnimals(broodId).length:0;
+  e.title=cat==='Djur'
+   ? (refKind==='brood' ? 'Kycklingkull · '+broodCount+' st – '+type : ((a?.name?a.name+' · ':'')+(a?.category||a?.species||'Djur'))+' – '+type)
+   : (type||cat);
+ } else if(cat==='Inköp'){
+  const purchaseType=f.get('purchaseType')||'Övrigt';
+  e.purchaseType=purchaseType;
+  if(purchaseType==='Foder'){
+   e.feedType=(f.get('feedType')||'').trim();
+   e.feedAmount=(f.get('feedAmount')||'').trim();
+   e.feedPrice=(f.get('feedPrice')||'').trim();
+   e.feedPriceBasis=f.get('feedPriceBasis')||'inkl. moms';
+  }
+  e.title='Inköp – '+(e.feedType||purchaseType);
+ } else if(cat==='Maskin'){
+  const machineId=f.get('machineEventMachine')||'';
+  const machineType=f.get('machineEventType')||'Övrigt';
+  e.refType='machine';
+  e.refId=machineId;
+  e.machineEventType=machineType;
+  e.machineHours=f.get('machineHours')||'';
+  const machine=machineId?db.machines.find(x=>String(x.id)===String(machineId)):null;
+  e.title=(machine?machine.name:'Maskin')+' – '+machineType;
+  if(machine && e.machineHours) machine.hours=e.machineHours;
+  if(machineType==='Tankat'){
+   e.fuelLiters=f.get('fuelLiters')||'';
+   e.fuelPrice=f.get('fuelPrice')||'';
+   const liters=parseFloat(e.fuelLiters);
+   const price=parseFloat(e.fuelPrice);
+   e.fuelPricePerLiter=(liters>0&&price>=0&&price!=='')?(price/liters):null;
+  }
+ } else {
+  e.refType='';
+  e.refId='';
+ }
+
+ db.events.push(e);
+ save();
+ closeModal();
+ render();
+}
+function delEvent(id){if(confirm('Ta bort händelsen?')){db.events=db.events.filter(e=>String(e.id)!==String(id));save();render()}}
+function openAnimal(){
+ document.getElementById('modalbox').innerHTML=`<div class="row"><h2 style="margin-top:0">Nytt djur</h2><button class="btn secondary" onclick="closeModal()">Stäng</button></div>
+ <form onsubmit="addAnimal(event)">
+ <label>Art</label><select name="species" onchange="updateAnimalCategories(this.value)"><option>Ko</option><option>Get</option><option>Höna</option><option>Anka</option><option>Får</option><option>Häst</option><option>Annat</option></select>
+ <div id="customSpeciesWrap" class="hidden"><label>Vilket djur?</label><input name="customSpecies" id="customSpecies" placeholder="T.ex. Hund, Katt eller Häst"></div>
+ <label>Kön / typ</label><select name="category" id="animalCategory" onchange="updateChickOptions()"></select>
+ <div id="chickOptions" class="hidden">
+  <label>Antal kycklingar</label><input name="chickCount" id="chickCount" type="number" min="1" value="1">
+  <label>Kläckningsdatum</label><input name="hatchDate" id="hatchDate" type="date">
+  <label>Äggen kom från</label>
+  <select name="eggSource" id="eggSource">
+   <option>Höns på gården</option>
+   <option>Inköpta ägg</option>
+  </select>
+  <label style="display:flex;align-items:center;gap:10px;font-weight:500"><input name="chickReminder" id="chickReminder" type="checkbox" style="width:20px;height:20px"> Påminn mig att kontrollera kön om 12 veckor</label>
+ </div>
+ <div id="broilerOptions" class="hidden">
+  <label>Antal broilers</label><input name="broilerCount" id="broilerCount" type="number" min="1" value="1">
+  <label>Inköps-/ankomstdatum</label><input name="broilerStartDate" id="broilerStartDate" type="date">
+  <label>Planerat slaktdatum <span class="small">(valfritt)</span></label>
+  <input name="broilerSlaughterDate" id="broilerSlaughterDate" type="date">
+  <div class="small" style="margin-top:4px">Om du anger ett slaktdatum markeras broilers automatiskt som <strong>Till slakt</strong> och en påminnelse skapas.</div>
+  <label>Anteckningar <span class="small">(valfritt)</span></label>
+  <textarea name="broilerNotes" placeholder="T.ex. ras, leverantör eller foder"></textarea>
+ </div>
+ <div id="genericAnimalFields">
+  <label>Ursprung</label>
+  <select name="origin" id="animalOrigin" onchange="updateOriginOptions()">
+   <option>Född/kläckt på gården</option>
+   <option>Inköpt</option>
+  </select>
+  <div id="purchaseOptions" class="hidden">
+   <label>Inköpsdatum</label>
+   <input name="purchaseDate" id="purchaseDate" type="date">
+  </div>
+  <label>SE-nummer / ID-nummer <span class="small">(valfritt)</span></label><input name="seId" placeholder="T.ex. SE123456789">
+  <label>Hage <span class="small">(valfritt)</span></label>
+  <select name="pasture" id="animalPasture"><option value="">Ingen hage</option>${db.pastures.map(f=>`<option value="${esc(f.id)}">${esc(f.name)}</option>`).join('')}</select>
+  <label>Namn</label><input name="name" placeholder="T.ex. Agnes">
+  <label>Födelsedatum</label><input name="birth" id="animalBirth" type="date">
+  <label>Mor (valfritt)</label><select name="mother"><option value="">Ingen</option>${db.animals.map(a=>`<option value="${a.id}">${esc(a.name?a.name+' · ':'')}${esc(a.category||a.species)}${a.seId?' · '+esc(a.seId):''}</option>`).join('')}</select>
+  <label>Far (valfritt)</label><select name="father"><option value="">Ingen</option>${db.animals.map(a=>`<option value="${a.id}">${esc(a.name?a.name+' · ':'')}${esc(a.category||a.species)}${a.seId?' · '+esc(a.seId):''}</option>`).join('')}</select>
+  <label>Status</label><select name="status"><option>Aktiv</option><option>Till slakt</option><option>Såld</option><option>Död</option><option>Annat</option></select>
+  <label>Anteckningar</label><textarea name="notes"></textarea>
+ </div>
+ <div id="hatchOnlyFields" class="hidden">
+  <label>Anteckningar <span class="small">(valfritt)</span></label><textarea name="hatchNotes" placeholder="T.ex. kläckningskull, ras eller övrig information"></textarea>
+ </div>
+ <div class="form-actions"><button class="btn primary">Spara djur</button><button type="button" class="btn secondary" onclick="closeModal()">Avbryt</button></div></form>`;
+ updateAnimalCategories(document.querySelector('select[name="species"]').value);
+ updateOriginOptions();
+ document.getElementById('modal').classList.remove('hidden');
+}
+function updateOriginOptions(){
+ const origin=document.getElementById('animalOrigin');
+ const wrap=document.getElementById('purchaseOptions');
+ const date=document.getElementById('purchaseDate');
+ if(!origin||!wrap)return;
+ const purchased=origin.value==='Inköpt';
+ wrap.classList.toggle('hidden',!purchased);
+ if(date){
+  date.required=false;
+  if(purchased && !date.value) date.value=today();
+  if(!purchased) date.value='';
+ }
+}
+function updateAnimalCategories(species){
+ const el=document.getElementById('animalCategory'); if(!el)return;
+ const wrap=document.getElementById('customSpeciesWrap');
+ const custom=document.getElementById('customSpecies');
+ if(species==='Annat'){
+  if(wrap)wrap.classList.remove('hidden');
+  if(custom)custom.required=true;
+ }else{
+  if(wrap)wrap.classList.add('hidden');
+  if(custom){custom.required=false;custom.value='';}
+ }
+ const cats=species==='Get'?['Get','Bock']:species==='Ko'?['Ko','Kviga','Tjur']:species==='Höna'?['Höna','Tupp','Kyckling','Broiler']:species==='Anka'?['Anka','Drake']:species==='Får'?['Får','Bagge']:species==='Häst'?['Sto','Hingst','Valack']:['Hona','Hane'];
+ el.innerHTML=cats.map(c=>`<option>${c}</option>`).join('');
+ updateChickOptions();
+}
+function updateChickOptions(){
+ const cat=document.getElementById('animalCategory');
+ const wrap=document.getElementById('chickOptions');
+ const broilerWrap=document.getElementById('broilerOptions');
+ if(!cat)return;
+ const isChick=cat.value==='Kyckling';
+ const isBroiler=cat.value==='Broiler';
+ if(wrap)wrap.classList.toggle('hidden',!isChick);
+ if(broilerWrap)broilerWrap.classList.toggle('hidden',!isBroiler);
+ const generic=document.getElementById('genericAnimalFields');
+ const hatchOnly=document.getElementById('hatchOnlyFields');
+ if(generic)generic.classList.toggle('hidden',isChick||isBroiler);
+ if(hatchOnly)hatchOnly.classList.toggle('hidden',!isChick);
+ const birth=document.getElementById('animalBirth');
+ if(birth)birth.required=!isChick&&!isBroiler;
+ const hatch=document.getElementById('hatchDate');
+ if(hatch && isChick && !hatch.value) hatch.value=today();
+ const broilerDate=document.getElementById('broilerStartDate');
+ if(broilerDate && isBroiler && !broilerDate.value) broilerDate.value=today();
+}
+function addAnimal(ev){
+ ev.preventDefault();
+ const f=new FormData(ev.target);
+ const selectedSpecies=f.get('species');
+ const category=f.get('category');
+ const customSpecies=(f.get('customSpecies')||'').trim();
+ const finalSpecies=selectedSpecies==='Annat'&&customSpecies?customSpecies:selectedSpecies;
+ const now=Date.now();
+ if(finalSpecies==='Höna' && category==='Kyckling'){
+  const count=Math.max(1,parseInt(f.get('chickCount')||'1',10));
+  const hatchDate=f.get('hatchDate')||today();
+  const eggSource=f.get('eggSource')||'Höns på gården';
+  const batchId='KULL-'+now;
+  for(let i=1;i<=count;i++){
+   const chick={id:now+i,name:'',species:'Höna',category:'Kyckling',seId:'',birth:hatchDate,status:'Aktiv',origin:'Född/kläckt på gården',eggSource:eggSource,notes:(f.get('hatchNotes')||'')+' Kläckningskull '+batchId,broodId:batchId};
+   db.animals.push(chick);
+  }
+  db.events.push({
+   id:now+count+1,date:hatchDate,time:currentTime(),cat:'Djur',
+   title:'Kläck – '+count+' kyckling'+(count===1?'':'ar'),
+   desc:'Nytt kläck registrerat · '+eggSource+(f.get('hatchNotes')?' · '+f.get('hatchNotes'):'') ,
+   refType:'brood',refId:batchId,refCount:count,animalEventType:'Kläck',hatchCount:count,hatchOrigin:eggSource,hatchAddAnimal:true,broodId:batchId
+  });
+  if(f.get('chickReminder')){
+   const d=new Date(hatchDate+'T12:00:00'); d.setDate(d.getDate()+84);
+   db.reminders.push({id:now+count+100,title:'Kontrollera kön på kycklingarna',date:d.toISOString().slice(0,10),time:'',desc:`${count} kycklingar · Kläckta ${svDate(hatchDate)}`,done:false,relatedBatch:batchId});
+  }
+ }else if(finalSpecies==='Höna' && category==='Broiler'){
+  const count=Math.max(1,parseInt(f.get('broilerCount')||'1',10));
+  const startDate=f.get('broilerStartDate')||today();
+  const slaughterDate=f.get('broilerSlaughterDate')||'';
+  const batchId='BROILER-'+now;
+  for(let i=1;i<=count;i++){
+   const animal={
+    id:now+i,
+    name:'',
+    species:'Höna',
+    category:'Broiler',
+    seId:'',
+    birth:'',
+    broilerStartDate:startDate,
+    broilerBatchId:batchId,
+    status:'Till slakt',
+    plannedSlaughter:true,
+    origin:'Inköpt',
+    purchaseDate:startDate,
+    notes:(f.get('broilerNotes')||'').trim()
+   };
+   db.animals.push(animal);
+  }
+  db.events.push({
+   id:now+count+1,date:startDate,time:currentTime(),cat:'Djur',
+   title:'Inköp – '+count+' broiler'+(count===1?'':'s'),
+   desc:'Broilers registrerade · inköpta '+svDate(startDate),
+   refType:'broilerBatch',refId:batchId,refCount:count,animalEventType:'Inköp',broilerBatchId:batchId
+  });
+  if(slaughterDate){
+   db.reminders.push({
+    id:now+count+100,
+    category:'Djurskötsel',
+    title:'Slakt av broilers',
+    date:slaughterDate,
+    time:'',
+    desc:`${count} broilers · inköpta ${svDate(startDate)} · ${broilerAge(startDate)}`,
+    done:false,
+    relatedBatch:batchId
+   });
+  }
+ }else{
+  const animal={
+   id:now,
+   name:f.get('name'),
+   species:finalSpecies,
+   category:category,
+   seId:f.get('seId'),pasture:f.get('pasture')||'',
+   birth:f.get('birth'),
+   mother:f.get('mother'),
+   father:f.get('father'),
+   status:f.get('status'),
+   plannedSlaughter:f.get('status')==='Till slakt',
+   origin:f.get('origin')||'Född/kläckt på gården',
+   purchaseDate:f.get('purchaseDate')||'',
+   notes:f.get('notes')
+  };
+  db.animals.push(animal);
+
+  // Registrera även skapandet som en händelse så att det syns under Händelser.
+  const animalLabel=animal.name || animal.category || animal.species || 'Nytt djur';
+  db.events.push({
+   id:Date.now()+1,
+   date:today(),
+   time:currentTime(),
+   cat:'Djur',
+   title:'Nytt djur – '+animalLabel,
+   desc:'Nytt djur registrerat i djurregistret.'+(animal.birth?' Födelsedatum: '+animal.birth+'.':''),
+   refType:'animal',
+   refId:String(animal.id),
+   animalEventType:'Nytt djur'
+  });
+ }
+ save();closeModal();render()
+}
+function openReminder(){
+ document.getElementById('modalbox').innerHTML=`<div class="row"><h2 style="margin-top:0">Ny påminnelse</h2><button class="btn secondary" onclick="closeModal()">Stäng</button></div>
+ <form onsubmit="addReminder(event)">
+  <label>Kategori</label>
+  <select name="category" id="reminderCategory" onchange="updateReminderCategory()">
+   <option>Djurskötsel</option>
+   <option>Hälsa / Medicin</option>
+   <option>Bete</option>
+   <option>Åker</option>
+   <option>Maskin / Underhåll</option>
+   <option>Inköp</option>
+   <option>Försäljning</option>
+   <option>Veterinär</option>
+   <option>Övrigt</option>
+  </select>
+
+  <div id="reminderPresetWrap">
+   <label>Vad ska påminnas om?</label>
+   <input name="title" id="reminderTitle" required placeholder="T.ex. kontrollera stängsel">
+  </div>
+
+  <div id="reminderOtherWrap" class="hidden">
+   <label>Egen titel</label>
+   <input name="customTitle" id="reminderCustomTitle" placeholder="Skriv vad påminnelsen gäller">
+  </div>
+
+  <label>Datum</label><input name="date" type="date" value="${today()}" required>
+  <label>Tid (valfritt)</label><input name="time" type="time">
+  <label>Beskrivning</label><textarea name="desc" placeholder="Extra information om påminnelsen"></textarea>
+
+  <div class="form-actions"><button class="btn primary">Spara</button><button type="button" class="btn secondary" onclick="closeModal()">Avbryt</button></div>
+ </form>`;
+ updateReminderCategory();
+ document.getElementById('modal').classList.remove('hidden');
+}
+function updateReminderCategory(){
+ const cat=document.getElementById('reminderCategory');
+ const preset=document.getElementById('reminderPresetWrap');
+ const other=document.getElementById('reminderOtherWrap');
+ const title=document.getElementById('reminderTitle');
+ const custom=document.getElementById('reminderCustomTitle');
+ if(!cat||!preset||!other)return;
+ const isOther=cat.value==='Övrigt';
+ preset.classList.toggle('hidden',isOther);
+ other.classList.toggle('hidden',!isOther);
+ if(isOther){
+  if(title)title.required=false;
+  if(custom)custom.required=true;
+ }else{
+  if(title)title.required=true;
+  if(custom)custom.required=false;
+ }
+}
+function addReminder(ev){
+ ev.preventDefault();
+ const f=new FormData(ev.target);
+ const category=f.get('category')||'Övrigt';
+ const title=category==='Övrigt' ? (f.get('customTitle')||'').trim() : (f.get('title')||'').trim();
+ if(!title)return;
+ db.reminders.push({
+  id:Date.now(),
+  category:category,
+  title:title,
+  date:f.get('date'),
+  time:f.get('time')||'',
+  desc:f.get('desc')||'',
+  done:false
+ });
+ save();closeModal();render();
+}
+function toggleReminder(id){const r=db.reminders.find(x=>x.id===id);if(r){r.done=!r.done;save();render()}}
+function deleteReminder(id){const r=db.reminders.find(x=>String(x.id)===String(id));if(!r)return;if(confirm('Ta bort påminnelsen?')){db.reminders=db.reminders.filter(x=>String(x.id)!==String(id));save();render()}}
+function closeModal(){document.getElementById('modal').classList.add('hidden')}
+document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
+function toggleVetMedicineOther(select){const other=document.getElementById('vetMedicineAdministrationOther');if(other)other.style.display=select.value==='Annat'?'block':'none';}
+render();
+</script>
+</body>
+</html>
